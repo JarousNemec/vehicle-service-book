@@ -61,7 +61,7 @@ These directories are automatically created and persisted across container resta
 ### Core Entities
 
 **Vehicles** (`vehicles` table)
-- Basic info: name (unique), notes
+- Basic info: name (unique), notes, odometer_type ('km' | 'mth')
 - Has many: service records, photos, PDF documents
 
 **Service Records** (`service_records` table)
@@ -101,7 +101,7 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 **Tables:**
 
 1. **vehicles**
-   - id (PK), name (UNIQUE), notes, created_at, updated_at
+   - id (PK), name (UNIQUE), notes, odometer_type ('km' | 'mth', default 'km'), created_at, updated_at
 
 2. **service_records**
    - id (PK), vehicle_id (FK), date, odometer, notes, created_at, updated_at
@@ -133,8 +133,8 @@ Base pattern: `/api/{resource}`
 **Vehicles:**
 - `GET /api/vehicles` - List all vehicles with counts
 - `GET /api/vehicles/:id` - Get one with photos, documents, and service records
-- `POST /api/vehicles` - Create (body: name, notes)
-- `PUT /api/vehicles/:id` - Update
+- `POST /api/vehicles` - Create (body: name, notes, odometer_type)
+- `PUT /api/vehicles/:id` - Update (validates odometer_type: 'km' | 'mth')
 - `DELETE /api/vehicles/:id` - Delete with cascade
 
 **Service Records:**
@@ -204,7 +204,7 @@ Implemented reusable components:
 - `ServiceRecordForm` - Create/edit service record with parts and photos (`components/service-records/ServiceRecordForm.tsx`)
 - `PartsListEditor` - Dynamic parts list with add/remove rows (`components/service-records/PartsListEditor.tsx`)
 - `FileUploader` - Drag & drop file uploader (`components/files/FileUploader.tsx`)
-- UI components: `Button`, `Input`, `Textarea`, `Card`, `LoadingSpinner`, etc. (`components/ui/`)
+- UI components: `Button`, `IconButton`, `Input`, `Textarea`, `Select`, `Card`, `LoadingSpinner`, etc. (`components/ui/`)
 
 ## Constraints & Limits
 
@@ -248,6 +248,17 @@ Implemented reusable components:
 6. ✅ Updated documentation and Dockerfile optimization
 7. ✅ **Net result: ~170 lines of duplicate code eliminated**
 
+**Phase 5 (UI Modernizace & Odometer Type):** ✅ **COMPLETED (Feb 2026)**
+1. ✅ Změna barevného schématu z oranžové na modrou/indigo (#2563eb)
+2. ✅ Zkrácení výšky navbaru (~64px → ~48px)
+3. ✅ Vytvořen IconButton komponent (reusable, 4 varianty, 3 velikosti)
+4. ✅ PartsListEditor: Plné tlačítko nahrazeno červeným křížkem (44x44px)
+5. ✅ Databázové pole odometer_type ('km' | 'mth') s migrací
+6. ✅ Vytvořen Select komponent (reusable)
+7. ✅ VehicleForm: Výběr typu měření (kilometry / motohodiny)
+8. ✅ Dynamické zobrazení jednotek ve všech UI komponentách
+9. ✅ **Výsledek: 5 nových souborů, 22 upravených, +351/-38 řádků**
+
 **All features are production-ready and tested.**
 
 ## SCSS Architecture & Styling
@@ -282,7 +293,7 @@ import styles from './Component.module.scss';
 ```
 
 **SCSS Variables (examples):**
-- Colors: `$color-primary-700`, `$color-success-600`, `$color-gray-200`
+- Colors: `$color-primary-700` (blue/indigo #2563eb), `$color-success-600`, `$color-gray-200`
 - Spacing: `$spacing-1` to `$spacing-24` (4px increments)
 - Typography: `$font-size-base`, `$font-weight-semibold`
 - Breakpoints: `$breakpoint-md` (768px), `$breakpoint-lg` (1024px)
@@ -337,7 +348,7 @@ Current structure:
       /edit
   page.tsx + page.module.scss (vehicle list)
 /components
-  /ui (Button, Input, Card, etc. - all with .module.scss)
+  /ui (Button, IconButton, Input, Textarea, Select, Card, etc. - all with .module.scss)
   /layout (Header, PageContainer, BackButton - all with .module.scss)
   /vehicles (VehicleCard, VehicleForm - all with .module.scss)
   /service-records (ServiceRecordList, ServiceRecordForm, PartsListEditor - all with .module.scss)
@@ -348,6 +359,7 @@ Current structure:
   main.scss (entry point)
 /lib
   /db (init.ts, vehicles.ts, service-records.ts, service-parts.ts, files.ts, db-helpers.ts)
+    /migrations (001_add_odometer_type.ts)
   /types (index.ts - all TypeScript interfaces)
   /utils (date-format.ts, file-upload.ts, image-compression.ts, api-file-upload.ts, api-file-delete.ts, api-helpers.ts, format-file-size.ts)
 /data (Docker volume mount, gitignored)
@@ -526,3 +538,17 @@ Since this uses SQLite with `CREATE TABLE IF NOT EXISTS`, adding new columns req
 - Works with both `npm run dev` (Turbopack) and production (`npm run build && npm start`)
 - Docker deployment unchanged - use `docker-compose up -d`
 - All features remain functionally identical
+
+**UI Modernizace & Odometer Type (February 2026):**
+- Color scheme changed from orange/fire to modern blue/indigo (#2563eb)
+- Header height reduced (~64px → ~48px) for more compact layout
+- Added IconButton component (reusable, 4 variants, 3 sizes)
+- PartsListEditor uses IconButton with X icon instead of full "Odstranit" button
+- Database migration: Added `odometer_type` field to vehicles ('km' | 'mth')
+  - Migration script: `lib/db/migrations/001_add_odometer_type.ts` (idempotent)
+  - Runs automatically on app start, safe to run multiple times
+  - Existing vehicles default to 'km'
+- Added Select component (reusable form control)
+- VehicleForm: Select for choosing measurement type (kilometers/motor hours)
+- All service record displays dynamically show correct unit based on vehicle type
+- Changes: 5 new files, 22 modified files, +351/-38 lines
