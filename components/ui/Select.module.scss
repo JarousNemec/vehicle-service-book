@@ -1,0 +1,56 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+.select {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.select__label {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-gray-700;
+}
+
+.select__required {
+  color: $color-error-600;
+  margin-left: $spacing-1;
+}
+
+.select__input {
+  padding: $spacing-3 $spacing-4;
+  border: 2px solid $color-gray-300;
+  border-radius: $border-radius-lg;
+  font-size: $font-size-base;
+  background-color: $color-white;
+  color: $color-gray-900;
+  transition: border-color $transition-base, box-shadow $transition-base;
+  min-height: 48px;
+
+  &:focus {
+    outline: none;
+    border-color: $color-primary-500;
+    box-shadow: 0 0 0 3px rgba($color-primary-500, 0.1);
+  }
+
+  &:disabled {
+    background-color: $color-gray-100;
+    color: $color-gray-500;
+    cursor: not-allowed;
+  }
+
+  &--error {
+    border-color: $color-error-500;
+
+    &:focus {
+      border-color: $color-error-600;
+      box-shadow: 0 0 0 3px rgba($color-error-500, 0.1);
+    }
+  }
+}
+
+.select__error {
+  font-size: $font-size-sm;
+  color: $color-error-600;
+}

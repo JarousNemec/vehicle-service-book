@@ -188,6 +188,7 @@ export default function VehicleDetailPage({ params }: { params: Promise<{ id: st
             <ServiceRecordList
               records={vehicle.service_records || []}
               emptyMessage="Zatím žádné servisní záznamy. Přidejte první záznam."
+              odometerType={vehicle.odometer_type}
             />
           </div>
         </div>

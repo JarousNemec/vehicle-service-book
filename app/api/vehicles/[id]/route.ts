@@ -59,6 +59,15 @@ export async function PUT(
     if (body.notes !== undefined) {
       updateData.notes = body.notes?.trim();
     }
+    if (body.odometer_type !== undefined) {
+      if (!['km', 'mth'].includes(body.odometer_type)) {
+        return NextResponse.json(
+          { error: 'Neplatný typ odometru. Povolené hodnoty: km, mth.', code: 'INVALID_ODOMETER_TYPE' },
+          { status: 400 }
+        );
+      }
+      updateData.odometer_type = body.odometer_type;
+    }
 
     const vehicle = updateVehicle(id, updateData);
 

@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import IconButton from '@/components/ui/IconButton';
 import styles from './PartsListEditor.module.scss';
 
 export interface Part {
@@ -69,14 +70,14 @@ export default function PartsListEditor({ parts, onChange, readOnly = false }: P
           </div>
           {!readOnly && (
             <div className={styles.partsEditor__partActions}>
-              <Button
+              <IconButton
                 type="button"
                 variant="danger"
+                size="md"
+                icon={<X />}
+                ariaLabel="Odstranit díl"
                 onClick={() => handleRemove(index)}
-              >
-                <Trash2 size={18} />
-                Odstranit
-              </Button>
+              />
             </div>
           )}
         </div>

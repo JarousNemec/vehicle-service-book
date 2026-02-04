@@ -27,10 +27,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (body.odometer_type && !['km', 'mth'].includes(body.odometer_type)) {
+      return NextResponse.json(
+        { error: 'Neplatný typ odometru. Povolené hodnoty: km, mth.', code: 'INVALID_ODOMETER_TYPE' },
+        { status: 400 }
+      );
+    }
+
     // Create vehicle
     const vehicle = createVehicle({
       name: body.name.trim(),
       notes: body.notes?.trim(),
+      odometer_type: body.odometer_type || 'km',
     });
 
     return NextResponse.json(vehicle, { status: 201 });

@@ -69,9 +69,9 @@ export function createVehicle(data: CreateVehicleRequest): Vehicle {
   const db = getDatabase();
 
   const result = db.prepare(`
-    INSERT INTO vehicles (name, notes)
-    VALUES (?, ?)
-  `).run(data.name, data.notes || null);
+    INSERT INTO vehicles (name, notes, odometer_type)
+    VALUES (?, ?, ?)
+  `).run(data.name, data.notes || null, data.odometer_type || 'km');
 
   const vehicle = db.prepare(`
     SELECT * FROM vehicles WHERE id = ?
@@ -86,6 +86,7 @@ export function updateVehicle(id: number, data: UpdateVehicleRequest): Vehicle |
   const builder = createUpdateBuilder();
   addUpdateField(builder, 'name', data.name);
   addUpdateField(builder, 'notes', data.notes, (val) => val || null);
+  addUpdateField(builder, 'odometer_type', data.odometer_type);
 
   if (builder.updates.length === 0) {
     return getVehicleById(id);

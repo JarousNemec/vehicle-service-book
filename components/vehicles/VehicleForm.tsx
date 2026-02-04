@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Input from '@/components/ui/Input';
 import Textarea from '@/components/ui/Textarea';
+import Select from '@/components/ui/Select';
 import Button from '@/components/ui/Button';
 import FileUploader from '@/components/files/FileUploader';
 import { useToast } from '@/lib/contexts/ToastContext';
@@ -23,6 +24,7 @@ export default function VehicleForm({ vehicle, vehicleId, onSuccess }: VehicleFo
   const [formData, setFormData] = useState({
     name: vehicle?.name || '',
     notes: vehicle?.notes || '',
+    odometer_type: (vehicle?.odometer_type || 'km') as 'km' | 'mth',
   });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [loading, setLoading] = useState(false);
@@ -31,7 +33,7 @@ export default function VehicleForm({ vehicle, vehicleId, onSuccess }: VehicleFo
   const [pendingDocuments, setPendingDocuments] = useState<File[]>([]);
   const [uploadingFiles, setUploadingFiles] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     if (errors[name]) {
@@ -65,6 +67,7 @@ export default function VehicleForm({ vehicle, vehicleId, onSuccess }: VehicleFo
       const body: CreateVehicleRequest | UpdateVehicleRequest = {
         name: formData.name.trim(),
         notes: formData.notes.trim() || undefined,
+        odometer_type: formData.odometer_type,
       };
 
       const response = await fetch(url, {
@@ -174,6 +177,18 @@ export default function VehicleForm({ vehicle, vehicleId, onSuccess }: VehicleFo
         value={formData.notes}
         onChange={handleChange}
         placeholder="Volitelné poznámky k vozidlu..."
+      />
+
+      <Select
+        label="Typ měření tachometru"
+        name="odometer_type"
+        value={formData.odometer_type}
+        onChange={handleChange}
+        options={[
+          { value: 'km', label: 'Kilometry (km)' },
+          { value: 'mth', label: 'Motohodiny (mth)' },
+        ]}
+        required
       />
 
       <div className={styles.vehicleForm__uploadSection}>

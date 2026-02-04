@@ -15,11 +15,13 @@ import styles from './ServiceRecordForm.module.scss';
 
 interface ServiceRecordFormProps {
   vehicleId: number;
+  vehicleName: string;
   record?: ServiceRecordWithRelations;
   onSuccess?: () => void;
+  odometerType?: 'km' | 'mth';
 }
 
-export default function ServiceRecordForm({ vehicleId, record, onSuccess }: ServiceRecordFormProps) {
+export default function ServiceRecordForm({ vehicleId, vehicleName, record, onSuccess, odometerType = 'km' }: ServiceRecordFormProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const [formData, setFormData] = useState({
@@ -198,12 +200,12 @@ export default function ServiceRecordForm({ vehicleId, record, onSuccess }: Serv
       />
 
       <Input
-        label="Stav tachometru (km)"
+        label={`Stav tachometru (${odometerType})`}
         name="odometer"
         type="number"
         value={formData.odometer}
         onChange={handleChange}
-        placeholder="např. 50000"
+        placeholder={odometerType === 'km' ? 'např. 50000' : 'např. 1500'}
         min="0"
       />
 

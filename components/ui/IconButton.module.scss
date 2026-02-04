@@ -1,0 +1,105 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+.iconButton {
+  @include flex-center;
+  @include touch-target;
+  border-radius: $border-radius-full;
+  border: none;
+  cursor: pointer;
+  transition: background-color $transition-base, box-shadow $transition-base;
+
+  &:disabled {
+    @include disabled;
+  }
+
+  // Variants
+  &--primary {
+    background: $color-primary-600;
+    color: $color-white;
+
+    &:hover:not(:disabled) {
+      background: $color-primary-700;
+    }
+
+    &:active:not(:disabled) {
+      background: $color-primary-800;
+    }
+  }
+
+  &--secondary {
+    background: $color-gray-200;
+    color: $color-gray-700;
+
+    &:hover:not(:disabled) {
+      background: $color-gray-300;
+    }
+
+    &:active:not(:disabled) {
+      background: $color-gray-400;
+    }
+  }
+
+  &--danger {
+    background: $color-error-600;
+    color: $color-white;
+
+    &:hover:not(:disabled) {
+      background: $color-error-700;
+    }
+
+    &:active:not(:disabled) {
+      background: $color-error-800;
+    }
+  }
+
+  &--success {
+    background: $color-success-600;
+    color: $color-white;
+
+    &:hover:not(:disabled) {
+      background: $color-success-700;
+    }
+
+    &:active:not(:disabled) {
+      background: $color-success-800;
+    }
+  }
+
+  // Sizes
+  &--sm {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  &--md {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  &--lg {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+}

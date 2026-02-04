@@ -4,6 +4,7 @@ export interface Vehicle {
   id: number;
   name: string;
   notes: string | null;
+  odometer_type: 'km' | 'mth';
   created_at: string;
   updated_at: string;
 }
@@ -63,11 +64,13 @@ export interface ServiceRecordSummary extends ServiceRecord {
 export interface CreateVehicleRequest {
   name: string;
   notes?: string;
+  odometer_type?: 'km' | 'mth';
 }
 
 export interface UpdateVehicleRequest {
   name?: string;
   notes?: string;
+  odometer_type?: 'km' | 'mth';
 }
 
 export interface CreateServiceRecordRequest {

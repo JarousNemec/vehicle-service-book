@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import { migrateAddOdometerType } from './migrations/001_add_odometer_type';
 
 export function initializeDatabase(db: Database.Database): void {
   // Enable foreign keys
@@ -10,6 +11,7 @@ export function initializeDatabase(db: Database.Database): void {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL UNIQUE,
       notes TEXT,
+      odometer_type TEXT DEFAULT 'km' CHECK(odometer_type IN ('km', 'mth')),
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
@@ -79,6 +81,9 @@ export function initializeDatabase(db: Database.Database): void {
       UPDATE service_records SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
     END
   `);
+
+  // Run migrations
+  migrateAddOdometerType(db);
 
   console.log('Database initialized successfully');
 }

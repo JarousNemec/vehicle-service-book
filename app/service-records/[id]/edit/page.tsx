@@ -105,7 +105,9 @@ export default function EditServiceRecordPage({
 
           <ServiceRecordForm
             vehicleId={record.vehicle_id}
+            vehicleName={record.vehicle?.name || ''}
             record={record}
+            odometerType={record.vehicle?.odometer_type || 'km'}
             onSuccess={() => {
               fetchRecord(recordId);
             }}

@@ -173,7 +173,9 @@ export default function ServiceRecordDetailPage({
               <div className={styles.detailItem}>
                 <Gauge className={styles.detailItem__icon} size={20} />
                 <span className={styles.detailItem__label}>Tachometr:</span>
-                <span>{record.odometer.toLocaleString('cs-CZ')} km</span>
+                <span>
+                  {record.odometer.toLocaleString('cs-CZ')} {record.vehicle?.odometer_type || 'km'}
+                </span>
               </div>
             )}
           </div>

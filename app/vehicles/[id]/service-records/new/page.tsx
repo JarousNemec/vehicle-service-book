@@ -17,6 +17,7 @@ export default function NewServiceRecordPage({
   const router = useRouter();
   const [vehicleId, setVehicleId] = useState<number | null>(null);
   const [vehicleName, setVehicleName] = useState('');
+  const [odometerType, setOdometerType] = useState<'km' | 'mth'>('km');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -39,6 +40,7 @@ export default function NewServiceRecordPage({
       }
       const data = await response.json();
       setVehicleName(data.name);
+      setOdometerType(data.odometer_type || 'km');
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -80,7 +82,11 @@ export default function NewServiceRecordPage({
         <BackButton className={styles.newServiceRecord__backButton} />
         <div className={styles.newServiceRecord__container}>
           <h2 className={styles.newServiceRecord__title}>Přidat servisní záznam</h2>
-          <ServiceRecordForm vehicleId={vehicleId} />
+          <ServiceRecordForm
+            vehicleId={vehicleId}
+            vehicleName={vehicleName}
+            odometerType={odometerType}
+          />
         </div>
       </PageContainer>
     </>

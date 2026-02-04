@@ -10,9 +10,12 @@ import styles from './ServiceRecordCard.module.scss';
 
 interface ServiceRecordCardProps {
   record: ServiceRecordSummary;
+  vehicleName?: string;
+  showVehicleName?: boolean;
+  odometerType?: 'km' | 'mth';
 }
 
-export default function ServiceRecordCard({ record }: ServiceRecordCardProps) {
+export default function ServiceRecordCard({ record, vehicleName, showVehicleName = false, odometerType = 'km' }: ServiceRecordCardProps) {
   const router = useRouter();
 
   return (
@@ -35,7 +38,7 @@ export default function ServiceRecordCard({ record }: ServiceRecordCardProps) {
         {record.odometer !== null && (
           <div className={styles.recordCard__odometer}>
             <Gauge size={16} />
-            <span>{record.odometer.toLocaleString('cs-CZ')} km</span>
+            <span>{record.odometer.toLocaleString('cs-CZ')} {odometerType}</span>
           </div>
         )}
 

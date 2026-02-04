@@ -39,14 +39,8 @@
 .partsEditor__partActions {
   display: flex;
   align-items: flex-end;
-
-  button {
-    width: 100%;
-
-    @include respond-to-md {
-      width: auto;
-    }
-  }
+  justify-content: center;
+  // IconButton má fixní velikost 44x44px, není třeba width override
 }
 
 .partsEditor__addButton {
