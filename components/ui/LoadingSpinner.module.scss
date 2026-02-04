@@ -1,0 +1,39 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+.container {
+  @include flex-center;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+
+  &--sm {
+    width: 1.25rem;  // 20px
+    height: 1.25rem;
+  }
+
+  &--md {
+    width: 2rem;  // 32px
+    height: 2rem;
+  }
+
+  &--lg {
+    width: 3rem;  // 48px
+    height: 3rem;
+  }
+}
+
+.circle {
+  opacity: 0.25;
+}
+
+.path {
+  opacity: 0.75;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

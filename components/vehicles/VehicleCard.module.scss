@@ -1,0 +1,104 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+// ============================================================================
+// VehicleCard Component
+// ============================================================================
+
+.vehicleCard {
+  cursor: pointer;
+  transition: transform $transition-base, box-shadow $transition-base;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-lg;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Container
+// ----------------------------------------------------------------------------
+
+.vehicleCard__container {
+  display: flex;
+  flex-direction: column;
+}
+
+// ----------------------------------------------------------------------------
+// Photo Section
+// ----------------------------------------------------------------------------
+
+.vehicleCard__photo {
+  position: relative;
+  width: 100%;
+  height: 12rem; // 192px
+  background-color: $color-gray-200;
+  border-radius: $border-radius-lg $border-radius-lg 0 0;
+  overflow: hidden;
+}
+
+.vehicleCard__photoPlaceholder {
+  position: absolute;
+  inset: 0;
+  @include flex-center;
+  color: $color-gray-400;
+}
+
+.vehicleCard__image {
+  object-fit: cover;
+}
+
+// ----------------------------------------------------------------------------
+// Content Section
+// ----------------------------------------------------------------------------
+
+.vehicleCard__content {
+  padding: $spacing-4;
+}
+
+.vehicleCard__title {
+  font-weight: $font-weight-bold;
+  font-size: $font-size-lg;
+  margin-bottom: $spacing-2;
+  color: $color-gray-900;
+}
+
+.vehicleCard__notes {
+  font-size: $font-size-sm;
+  color: $color-gray-600;
+  margin-bottom: $spacing-3;
+  @include line-clamp(2);
+}
+
+// ----------------------------------------------------------------------------
+// Stats Section
+// ----------------------------------------------------------------------------
+
+.vehicleCard__stats {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  font-size: $font-size-sm;
+}
+
+.vehicleCard__stat {
+  display: flex;
+  align-items: center;
+  gap: $spacing-1;
+
+  &--photos {
+    color: $color-primary-700;
+  }
+
+  &--services {
+    color: $color-success-600;
+  }
+}
+
+.vehicleCard__statValue {
+  font-weight: $font-weight-medium;
+}

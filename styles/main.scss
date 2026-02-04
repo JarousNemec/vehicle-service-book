@@ -1,0 +1,15 @@
+// ============================================================================
+// MAIN STYLESHEET
+// Vehicle Service Book
+// ============================================================================
+
+// Abstracts (variables, mixins) - no CSS output
+@import 'abstracts/variables';
+@import 'abstracts/mixins';
+
+// Base styles
+@import 'base/reset';
+@import 'base/typography';
+@import 'base/global';
+
+// Layout and components use CSS Modules (.module.scss files)

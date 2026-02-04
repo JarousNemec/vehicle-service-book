@@ -1,0 +1,71 @@
+// ============================================================================
+// DocumentList Component Styles
+// ============================================================================
+
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+// ----------------------------------------------------------------------------
+// Document List Container
+// ----------------------------------------------------------------------------
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+
+// ----------------------------------------------------------------------------
+// Empty State
+// ----------------------------------------------------------------------------
+
+.emptyState {
+  text-align: center;
+  padding: $spacing-8 0;
+  color: $color-gray-500;
+}
+
+// ----------------------------------------------------------------------------
+// Document Item
+// ----------------------------------------------------------------------------
+
+.documentCard {
+  padding: $spacing-4;
+}
+
+.documentContent {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+}
+
+.icon {
+  flex-shrink: 0;
+  color: $color-error-600;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.fileName {
+  @include truncate;
+  font-weight: $font-weight-medium;
+  margin: 0 0 $spacing-1 0;
+}
+
+.metadata {
+  font-size: $font-size-sm;
+  color: $color-gray-500;
+  margin: 0;
+}
+
+// ----------------------------------------------------------------------------
+// Actions
+// ----------------------------------------------------------------------------
+
+.actions {
+  display: flex;
+  gap: $spacing-2;
+}

@@ -1,0 +1,56 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+.recordCard {
+  cursor: pointer;
+  transition: transform $transition-base, box-shadow $transition-base;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-lg;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.recordCard__content {
+  padding: $spacing-4;
+}
+
+.recordCard__header {
+  @include flex-between;
+  margin-bottom: $spacing-3;
+}
+
+.recordCard__date {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  color: $color-primary-700;
+  font-weight: $font-weight-medium;
+}
+
+.recordCard__photoCount {
+  display: flex;
+  align-items: center;
+  gap: $spacing-1;
+  color: $color-gray-500;
+  font-size: $font-size-sm;
+}
+
+.recordCard__odometer {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin-bottom: $spacing-2;
+  color: $color-gray-600;
+  font-size: $font-size-sm;
+}
+
+.recordCard__notes {
+  @include line-clamp(2);
+  color: $color-gray-700;
+  font-size: $font-size-sm;
+}

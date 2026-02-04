@@ -1,0 +1,147 @@
+// ============================================================================
+// FileUploader Component Styles
+// ============================================================================
+
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+// ----------------------------------------------------------------------------
+// Uploader Container
+// ----------------------------------------------------------------------------
+
+.uploader {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+}
+
+// ----------------------------------------------------------------------------
+// Dropzone
+// ----------------------------------------------------------------------------
+
+.dropzone {
+  border: 2px dashed $color-gray-300;
+  border-radius: $border-radius-lg;
+  padding: $spacing-6;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color $transition-base, background-color $transition-base;
+
+  &:hover:not(.dropzone--disabled) {
+    border-color: $color-primary-500;
+  }
+
+  &.dropzone--active {
+    border-color: $color-primary-600;
+    background-color: $color-primary-50;
+  }
+
+  &.dropzone--disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.dropzoneIcon {
+  display: block;
+  margin: 0 auto $spacing-2;
+  color: $color-gray-400;
+}
+
+.dropzoneLabel {
+  color: $color-gray-700;
+  font-weight: $font-weight-medium;
+  margin: 0 0 $spacing-1 0;
+}
+
+.dropzoneHint {
+  font-size: $font-size-sm;
+  color: $color-gray-500;
+  margin: $spacing-1 0 0 0;
+}
+
+.dropzoneSizeLimit {
+  font-size: $font-size-xs;
+  color: $color-gray-400;
+  margin: $spacing-2 0 0 0;
+}
+
+.fileInput {
+  display: none;
+}
+
+// ----------------------------------------------------------------------------
+// File List
+// ----------------------------------------------------------------------------
+
+.fileListContainer {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.fileListHeader {
+  font-weight: $font-weight-medium;
+  font-size: $font-size-sm;
+  margin: 0;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+// ----------------------------------------------------------------------------
+// File Item
+// ----------------------------------------------------------------------------
+
+.fileItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: $color-gray-50;
+  padding: $spacing-2;
+  border-radius: $border-radius-md;
+  gap: $spacing-2;
+}
+
+.fileName {
+  @include truncate;
+  font-size: $font-size-sm;
+  flex: 1;
+}
+
+.removeButton {
+  @include reset-button;
+  @include touch-target;
+  color: $color-error-600;
+  padding: $spacing-1;
+  transition: color $transition-base;
+
+  &:hover {
+    color: $color-error-700;
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Status Messages
+// ----------------------------------------------------------------------------
+
+.successMessage {
+  font-size: $font-size-sm;
+  color: $color-success-600;
+  font-weight: $font-weight-medium;
+}
+
+.errorMessage {
+  font-size: $font-size-sm;
+  color: $color-error-600;
+  background-color: $color-error-50;
+  padding: $spacing-3;
+  border-radius: $border-radius-md;
+}

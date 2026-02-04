@@ -1,0 +1,55 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+// ============================================================================
+// VehicleForm Component
+// ============================================================================
+
+.vehicleForm {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-6;
+}
+
+// ----------------------------------------------------------------------------
+// File Upload Sections
+// ----------------------------------------------------------------------------
+
+.vehicleForm__uploadSection {
+  display: flex;
+  flex-direction: column;
+}
+
+.vehicleForm__uploadLabel {
+  font-weight: $font-weight-medium;
+  margin-bottom: $spacing-2;
+  color: $color-gray-900;
+  font-size: $font-size-base;
+}
+
+.vehicleForm__pendingInfo {
+  font-size: $font-size-sm;
+  color: $color-info-600;
+  margin-top: $spacing-2;
+}
+
+// ----------------------------------------------------------------------------
+// Error Message
+// ----------------------------------------------------------------------------
+
+.vehicleForm__error {
+  font-size: $font-size-sm;
+  color: $color-error-600;
+  background-color: $color-error-50;
+  padding: $spacing-3;
+  border-radius: $border-radius-md;
+}
+
+// ----------------------------------------------------------------------------
+// Button Group
+// ----------------------------------------------------------------------------
+
+.vehicleForm__actions {
+  display: flex;
+  gap: $spacing-3;
+}

@@ -1,0 +1,37 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+.fab {
+  position: fixed;
+  bottom: $spacing-6;
+  right: $spacing-6;
+  z-index: $z-index-fixed;
+  width: 4rem;
+  height: 4rem;
+  border-radius: $border-radius-full;
+  color: $color-white;
+  box-shadow: $shadow-lg;
+  @include flex-center;
+  transition: box-shadow $transition-base, transform $transition-base;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.fab--primary {
+  background: $color-primary-700;
+
+  &:hover:not(:disabled) {
+    box-shadow: $shadow-xl;
+  }
+}
+
+.fab--success {
+  background: $color-success-600;
+
+  &:hover:not(:disabled) {
+    background: $color-success-700;
+    box-shadow: $shadow-xl;
+  }
+}

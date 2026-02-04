@@ -1,0 +1,54 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+// ============================================================================
+// VehicleSearchBar Component
+// ============================================================================
+
+.searchBar {
+  position: relative;
+  width: 100%;
+}
+
+// ----------------------------------------------------------------------------
+// Search Icon
+// ----------------------------------------------------------------------------
+
+.searchBar__icon {
+  position: absolute;
+  left: $spacing-3;
+  top: 50%;
+  transform: translateY(-50%);
+  color: $color-gray-400;
+  pointer-events: none;
+}
+
+// ----------------------------------------------------------------------------
+// Input
+// ----------------------------------------------------------------------------
+
+.searchBar__input {
+  width: 100%;
+  padding: $spacing-3 $spacing-4 $spacing-3 2.5rem; // left padding for icon
+  border: 1px solid $color-gray-300;
+  border-radius: $border-radius-lg;
+  font-size: $font-size-base;
+  color: $color-gray-900;
+  background-color: $color-white;
+  transition: border-color $transition-base, box-shadow $transition-base;
+  @include touch-target;
+
+  &::placeholder {
+    color: $color-gray-400;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: transparent;
+    box-shadow: 0 0 0 2px $color-primary-700;
+  }
+
+  &:disabled {
+    @include disabled;
+  }
+}

@@ -1,0 +1,113 @@
+// ============================================================================
+// HOME PAGE - Vehicle List
+// ============================================================================
+
+@import '../styles/abstracts/mixins';
+
+// ----------------------------------------------------------------------------
+// Container
+// ----------------------------------------------------------------------------
+
+.home {
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-6;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Vehicle Grid
+// ----------------------------------------------------------------------------
+
+.vehicleGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-6;
+
+  @include respond-to-md {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include respond-to-lg {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Loading State
+// ----------------------------------------------------------------------------
+
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: $spacing-12 0;
+}
+
+// ----------------------------------------------------------------------------
+// Error State
+// ----------------------------------------------------------------------------
+
+.error {
+  text-align: center;
+  padding: $spacing-12 0;
+
+  &__message {
+    color: $color-error-600;
+    margin-bottom: $spacing-4;
+  }
+
+  &__retryButton {
+    color: $color-primary-700;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    text-decoration: none;
+    transition: color $transition-base;
+
+    &:hover {
+      color: $color-primary-800;
+      text-decoration: underline;
+    }
+
+    &:focus {
+      @include focus-ring;
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Empty State
+// ----------------------------------------------------------------------------
+
+.emptyState {
+  text-align: center;
+  padding: $spacing-12 0;
+  color: $color-gray-500;
+
+  &__message {
+    margin-bottom: $spacing-4;
+  }
+
+  &__actionButton {
+    color: $color-primary-700;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-weight: $font-weight-medium;
+    text-decoration: none;
+    transition: color $transition-base;
+
+    &:hover {
+      color: $color-primary-800;
+      text-decoration: underline;
+    }
+
+    &:focus {
+      @include focus-ring;
+    }
+  }
+}

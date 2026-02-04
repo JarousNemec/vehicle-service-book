@@ -1,0 +1,60 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+.partsEditor {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+
+.partsEditor__part {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding: $spacing-4;
+  background-color: $color-gray-50;
+  border-radius: $border-radius-lg;
+
+  @include respond-to-md {
+    flex-direction: row;
+  }
+}
+
+.partsEditor__partName {
+  flex: 1;
+}
+
+.partsEditor__partQuantity {
+  width: 100%;
+
+  @include respond-to-md {
+    width: 8rem; // 128px = 32 * 4
+  }
+}
+
+.partsEditor__partNotes {
+  flex: 1;
+}
+
+.partsEditor__partActions {
+  display: flex;
+  align-items: flex-end;
+
+  button {
+    width: 100%;
+
+    @include respond-to-md {
+      width: auto;
+    }
+  }
+}
+
+.partsEditor__addButton {
+  width: 100%;
+}
+
+.partsEditor__empty {
+  padding: $spacing-4;
+  color: $color-gray-500;
+  text-align: center;
+}

@@ -1,0 +1,28 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+.card {
+  background: $color-white;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow-md;
+  border: 1px solid $color-gray-200;
+  overflow: hidden;
+}
+
+.card--clickable {
+  @include touch-target;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: transform $transition-base, box-shadow $transition-base, border-color $transition-base;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: $shadow-xl;
+    border-color: $color-primary-400;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}

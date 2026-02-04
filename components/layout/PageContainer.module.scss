@@ -1,0 +1,24 @@
+// ============================================================================
+// PAGE CONTAINER COMPONENT
+// ============================================================================
+
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+// ----------------------------------------------------------------------------
+// Block: container
+// ----------------------------------------------------------------------------
+
+.container {
+  max-width: $container-max-width;
+  margin: 0 auto;
+  padding: $spacing-4 $spacing-4 $spacing-6;
+
+  @include respond-to-md {
+    padding: $spacing-6 $spacing-6 $spacing-8;
+  }
+
+  @include respond-to-lg {
+    padding: $spacing-8 $spacing-8 $spacing-10;
+  }
+}

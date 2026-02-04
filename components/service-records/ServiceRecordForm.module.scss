@@ -1,0 +1,39 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+.recordForm {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-6;
+}
+
+.recordForm__section {
+  display: flex;
+  flex-direction: column;
+}
+
+.recordForm__sectionTitle {
+  margin-bottom: $spacing-2;
+  font-weight: $font-weight-medium;
+  font-size: $font-size-base;
+  color: $color-gray-900;
+}
+
+.recordForm__photoHint {
+  margin-top: $spacing-2;
+  font-size: $font-size-sm;
+  color: $color-info-600;
+}
+
+.recordForm__error {
+  padding: $spacing-3;
+  background-color: $color-error-50;
+  border-radius: $border-radius-md;
+  color: $color-error-600;
+  font-size: $font-size-sm;
+}
+
+.recordForm__actions {
+  display: flex;
+  gap: $spacing-3;
+}

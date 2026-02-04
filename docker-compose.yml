@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data/db:/app/data/db          # SQLite databáze
+      - ./data/uploads:/app/data/uploads # Nahrané soubory
+    environment:
+      - NODE_ENV=production
+      - DATABASE_PATH=/app/data/db/database.sqlite
+      - UPLOADS_PATH=/app/data/uploads
+    restart: unless-stopped

@@ -1,0 +1,61 @@
+// ============================================================================
+// EDIT VEHICLE PAGE
+// ============================================================================
+
+@import '../../../../styles/abstracts/mixins';
+
+// ----------------------------------------------------------------------------
+// Container
+// ----------------------------------------------------------------------------
+
+.editVehicle {
+  &__backButton {
+    margin-bottom: $spacing-6;
+  }
+
+  &__container {
+    max-width: 42rem; // 672px - equivalent to max-w-2xl
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-6;
+  }
+
+  &__title {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Photos Section
+// ----------------------------------------------------------------------------
+
+.photosSection {
+  &__title {
+    font-weight: $font-weight-medium;
+    margin-bottom: $spacing-3;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Loading State
+// ----------------------------------------------------------------------------
+
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: $spacing-12 0;
+}
+
+// ----------------------------------------------------------------------------
+// Error State
+// ----------------------------------------------------------------------------
+
+.error {
+  text-align: center;
+  padding: $spacing-12 0;
+  color: $color-error-600;
+}

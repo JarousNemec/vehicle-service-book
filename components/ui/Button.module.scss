@@ -1,0 +1,132 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-2;
+  border-radius: $border-radius-lg;
+  font-weight: $font-weight-semibold;
+  transition: background-color $transition-base, box-shadow $transition-base;
+  cursor: pointer;
+  border: none;
+
+  &:disabled {
+    @include disabled;
+  }
+
+  // Variants
+  &--primary {
+    background: $color-primary-700;
+    color: $color-white;
+    box-shadow: $shadow-md;
+
+    &:hover:not(:disabled) {
+      background: $color-primary-800;
+      box-shadow: $shadow-lg;
+    }
+
+    &:active:not(:disabled) {
+      background: $color-primary-900;
+    }
+  }
+
+  &--secondary {
+    background: $color-gray-200;
+    color: $color-gray-800;
+
+    &:hover:not(:disabled) {
+      background: $color-gray-300;
+    }
+
+    &:active:not(:disabled) {
+      background: $color-gray-400;
+    }
+  }
+
+  &--danger {
+    background: $color-error-600;
+    color: $color-white;
+    box-shadow: $shadow-md;
+
+    &:hover:not(:disabled) {
+      background: $color-error-700;
+      box-shadow: $shadow-lg;
+    }
+
+    &:active:not(:disabled) {
+      background: $color-error-800;
+    }
+  }
+
+  &--success {
+    background: $color-success-600;
+    color: $color-white;
+    box-shadow: $shadow-md;
+
+    &:hover:not(:disabled) {
+      background: $color-success-700;
+      box-shadow: $shadow-lg;
+    }
+
+    &:active:not(:disabled) {
+      background: $color-success-800;
+    }
+  }
+
+  &--warning {
+    background: $color-warning-600;
+    color: $color-white;
+    box-shadow: $shadow-md;
+
+    &:hover:not(:disabled) {
+      background: $color-warning-700;
+      box-shadow: $shadow-lg;
+    }
+
+    &:active:not(:disabled) {
+      background: $color-warning-800;
+    }
+  }
+
+  // Sizes
+  &--sm {
+    padding: $spacing-2 $spacing-4;
+    font-size: $font-size-sm;
+    min-height: 40px;
+  }
+
+  &--md {
+    padding: $spacing-3 $spacing-6;
+    font-size: $font-size-base;
+    min-height: 48px;
+  }
+
+  &--lg {
+    padding: $spacing-4 $spacing-8;
+    font-size: $font-size-lg;
+    min-height: 56px;
+    font-weight: $font-weight-bold;
+  }
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+  width: 1.25rem;  // 20px
+  height: 1.25rem;
+}
+
+.spinner-circle {
+  opacity: 0.25;
+}
+
+.spinner-path {
+  opacity: 0.75;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

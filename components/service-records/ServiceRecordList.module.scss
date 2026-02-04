@@ -1,0 +1,15 @@
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+.recordList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+
+.recordList__empty {
+  @include flex-col-center;
+  padding: $spacing-12 $spacing-4;
+  color: $color-gray-500;
+  text-align: center;
+}

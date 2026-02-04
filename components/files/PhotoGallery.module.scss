@@ -1,0 +1,140 @@
+// ============================================================================
+// PhotoGallery Component Styles
+// ============================================================================
+
+@import '../../styles/abstracts/variables';
+@import '../../styles/abstracts/mixins';
+
+// ----------------------------------------------------------------------------
+// Gallery Grid
+// ----------------------------------------------------------------------------
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-4;
+
+  @include respond-to-md {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+// Dynamic columns support
+.gallery--cols-2 {
+  @include respond-to-md {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.gallery--cols-4 {
+  @include respond-to-md {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Empty State
+// ----------------------------------------------------------------------------
+
+.emptyState {
+  text-align: center;
+  padding: $spacing-8 0;
+  color: $color-gray-500;
+}
+
+// ----------------------------------------------------------------------------
+// Modal Overlay
+// ----------------------------------------------------------------------------
+
+.modal {
+  @include flex-center;
+  position: fixed;
+  inset: 0;
+  z-index: $z-index-modal;
+  background-color: rgba($color-black, 0.9);
+  padding: $spacing-4;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Modal Controls
+// ----------------------------------------------------------------------------
+
+.closeButton {
+  @include reset-button;
+  @include touch-target;
+  position: absolute;
+  top: $spacing-4;
+  right: $spacing-4;
+  padding: $spacing-2;
+  color: $color-white;
+  border-radius: $border-radius-full;
+  transition: background-color $transition-base;
+  z-index: $z-index-base + 1;
+
+  &:hover {
+    background-color: rgba($color-white, 0.2);
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+.navButton {
+  @include reset-button;
+  @include touch-target;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: $spacing-2;
+  color: $color-white;
+  border-radius: $border-radius-full;
+  transition: background-color $transition-base;
+  z-index: $z-index-base + 1;
+
+  &:hover {
+    background-color: rgba($color-white, 0.2);
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+.navButton--prev {
+  left: $spacing-4;
+}
+
+.navButton--next {
+  right: $spacing-4;
+}
+
+// ----------------------------------------------------------------------------
+// Image Container
+// ----------------------------------------------------------------------------
+
+.imageContainer {
+  position: relative;
+  max-width: 64rem;
+  max-height: 90vh;
+  width: 100%;
+  height: 100%;
+}
+
+// ----------------------------------------------------------------------------
+// Counter
+// ----------------------------------------------------------------------------
+
+.counter {
+  position: absolute;
+  bottom: $spacing-4;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: $color-white;
+  font-size: $font-size-sm;
+}

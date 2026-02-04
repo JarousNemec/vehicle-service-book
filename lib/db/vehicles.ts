@@ -1,0 +1,117 @@
+import { getDatabase } from './index';
+import { createUpdateBuilder, addUpdateField, executeUpdate } from './db-helpers';
+import type { Vehicle, VehicleWithRelations, CreateVehicleRequest, UpdateVehicleRequest } from '../types';
+
+export function getAllVehicles(): VehicleWithRelations[] {
+  const db = getDatabase();
+
+  const vehicles = db.prepare(`
+    SELECT
+      v.*,
+      COUNT(DISTINCT CASE WHEN f.file_category = 'photo' THEN f.id END) as photo_count,
+      COUNT(DISTINCT sr.id) as service_count
+    FROM vehicles v
+    LEFT JOIN files f ON f.entity_type = 'vehicle' AND f.entity_id = v.id
+    LEFT JOIN service_records sr ON sr.vehicle_id = v.id
+    GROUP BY v.id
+    ORDER BY v.name ASC
+  `).all() as VehicleWithRelations[];
+
+  return vehicles;
+}
+
+export function getVehicleById(id: number): VehicleWithRelations | null {
+  const db = getDatabase();
+
+  const vehicle = db.prepare(`
+    SELECT * FROM vehicles WHERE id = ?
+  `).get(id) as Vehicle | undefined;
+
+  if (!vehicle) {
+    return null;
+  }
+
+  // Get photos
+  const photos = db.prepare(`
+    SELECT * FROM files
+    WHERE entity_type = 'vehicle' AND entity_id = ? AND file_category = 'photo'
+    ORDER BY uploaded_at DESC
+  `).all(id);
+
+  // Get documents
+  const documents = db.prepare(`
+    SELECT * FROM files
+    WHERE entity_type = 'vehicle' AND entity_id = ? AND file_category = 'document'
+    ORDER BY uploaded_at DESC
+  `).all(id);
+
+  // Get service records summary
+  const serviceRecords = db.prepare(`
+    SELECT
+      sr.*,
+      COUNT(f.id) as photo_count
+    FROM service_records sr
+    LEFT JOIN files f ON f.entity_type = 'service_record' AND f.entity_id = sr.id AND f.file_category = 'photo'
+    WHERE sr.vehicle_id = ?
+    GROUP BY sr.id
+    ORDER BY sr.date DESC
+  `).all(id);
+
+  return {
+    ...vehicle,
+    photos,
+    documents,
+    service_records: serviceRecords,
+  } as VehicleWithRelations;
+}
+
+export function createVehicle(data: CreateVehicleRequest): Vehicle {
+  const db = getDatabase();
+
+  const result = db.prepare(`
+    INSERT INTO vehicles (name, notes)
+    VALUES (?, ?)
+  `).run(data.name, data.notes || null);
+
+  const vehicle = db.prepare(`
+    SELECT * FROM vehicles WHERE id = ?
+  `).get(result.lastInsertRowid) as Vehicle;
+
+  return vehicle;
+}
+
+export function updateVehicle(id: number, data: UpdateVehicleRequest): Vehicle | null {
+  const db = getDatabase();
+
+  const builder = createUpdateBuilder();
+  addUpdateField(builder, 'name', data.name);
+  addUpdateField(builder, 'notes', data.notes, (val) => val || null);
+
+  if (builder.updates.length === 0) {
+    return getVehicleById(id);
+  }
+
+  executeUpdate(db, 'vehicles', builder, id);
+
+  return getVehicleById(id);
+}
+
+export function deleteVehicle(id: number): boolean {
+  const db = getDatabase();
+
+  const result = db.prepare(`
+    DELETE FROM vehicles WHERE id = ?
+  `).run(id);
+
+  return result.changes > 0;
+}
+
+export function vehicleExists(id: number): boolean {
+  const db = getDatabase();
+
+  const result = db.prepare(`
+    SELECT COUNT(*) as count FROM vehicles WHERE id = ?
+  `).get(id) as { count: number };
+
+  return result.count > 0;
+}
