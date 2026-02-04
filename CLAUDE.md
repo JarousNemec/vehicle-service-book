@@ -239,6 +239,15 @@ Implemented reusable components:
 4. ✅ All 30 components and 7 pages converted
 5. ✅ Bundle size optimization
 
+**Phase 4 (Cleanup & Refactoring):** ✅ **COMPLETED (Feb 2026)**
+1. ✅ Fixed critical UI issues (ToastContainer, Textarea SCSS modules)
+2. ✅ Created 7 utility functions to eliminate code duplication
+3. ✅ Refactored API routes with centralized helpers (~60 lines removed)
+4. ✅ Refactored database UPDATE operations with builder pattern (~90 lines removed)
+5. ✅ Refactored file upload/delete logic in forms and pages (~120 lines removed)
+6. ✅ Updated documentation and Dockerfile optimization
+7. ✅ **Net result: ~170 lines of duplicate code eliminated**
+
 **All features are production-ready and tested.**
 
 ## SCSS Architecture & Styling
@@ -338,9 +347,9 @@ Current structure:
   /base (_reset.scss, _typography.scss, _global.scss)
   main.scss (entry point)
 /lib
-  /db (init.ts, vehicles.ts, service-records.ts, service-parts.ts, files.ts)
+  /db (init.ts, vehicles.ts, service-records.ts, service-parts.ts, files.ts, db-helpers.ts)
   /types (index.ts - all TypeScript interfaces)
-  /utils (date-format.ts, file-utils.ts)
+  /utils (date-format.ts, file-upload.ts, image-compression.ts, api-file-upload.ts, api-file-delete.ts, api-helpers.ts, format-file-size.ts)
 /data (Docker volume mount, gitignored)
   /db
   /uploads
@@ -356,24 +365,43 @@ MIGRATION_SUMMARY.md (styling migration documentation)
 
 **Database Layer:**
 - `lib/db/init.ts` - Database initialization and schema
-- `lib/db/vehicles.ts` - Vehicle CRUD operations
-- `lib/db/service-records.ts` - Service record CRUD operations
-- `lib/db/service-parts.ts` - Service parts CRUD operations
+- `lib/db/vehicles.ts` - Vehicle CRUD operations (uses UPDATE builder)
+- `lib/db/service-records.ts` - Service record CRUD operations (uses UPDATE builder)
+- `lib/db/service-parts.ts` - Service parts CRUD operations (uses UPDATE builder)
 - `lib/db/files.ts` - File management operations
+- `lib/db/db-helpers.ts` - Dynamic UPDATE query builder (eliminates duplication)
+
+**Utility Functions:**
+- `lib/utils/api-file-upload.ts` - File upload helpers for forms
+  - `uploadFile()`, `uploadMultipleFiles()`, `uploadMixedFiles()`
+- `lib/utils/api-file-delete.ts` - File deletion helper for detail pages
+  - `deleteFile()`
+- `lib/utils/api-helpers.ts` - API route helpers (eliminates ID parsing duplication)
+  - `parseIdParam()`, `notFoundResponse()`, `errorResponse()`
+- `lib/utils/format-file-size.ts` - File size formatting
+  - `formatFileSize()`
+- `lib/utils/date-format.ts` - Date formatting utilities
+- `lib/utils/file-upload.ts` - Base file upload utilities
+- `lib/utils/image-compression.ts` - Image compression utilities
 
 **Type Definitions:**
 - `lib/types/index.ts` - All TypeScript interfaces and types
 
 **API Routes:**
-- Vehicle management: `app/api/vehicles/**`
-- Service records: `app/api/service-records/**`
-- Service parts: `app/api/service-parts/**`
-- File operations: `app/api/files/**`, `app/api/upload/**`
+- Vehicle management: `app/api/vehicles/**` (uses API helpers)
+- Service records: `app/api/service-records/**` (uses API helpers)
+- Service parts: `app/api/service-parts/**` (uses API helpers)
+- File operations: `app/api/files/**` (uses API helpers), `app/api/upload/**`
 
 **UI Pages:**
-- Vehicle pages: `app/vehicles/**`
-- Service record pages: `app/service-records/**`
+- Vehicle pages: `app/vehicles/**` (uses file delete utility)
+- Service record pages: `app/service-records/**` (uses file delete utility)
 - Home page: `app/page.tsx`
+
+**UI Components:**
+- Forms: `VehicleForm`, `ServiceRecordForm` (use file upload utilities)
+- File display: `DocumentList` (uses format-file-size utility)
+- UI components: `ToastContainer`, `Textarea` (have dedicated SCSS modules)
 
 ## Working with the Project
 
@@ -398,6 +426,22 @@ MIGRATION_SUMMARY.md (styling migration documentation)
 2. Add validation in `app/api/upload/route.ts`
 3. Create new display component (similar to `PhotoGallery` or `DocumentList`)
 4. Add to vehicle/service record forms and detail pages
+5. Use existing `uploadFile()` utility for upload logic
+
+*Implementing file upload in a new form:*
+1. Import: `import { uploadFile } from '@/lib/utils/api-file-upload'`
+2. Use: `await uploadFile({ file, entityType: 'vehicle', entityId, fileCategory: 'photo' })`
+3. No need to duplicate FormData and fetch logic
+
+*Implementing file deletion in a detail page:*
+1. Import: `import { deleteFile } from '@/lib/utils/api-file-delete'`
+2. Use: `await deleteFile({ fileId, onSuccess: () => refetch(), showToast, successMessage: '...' })`
+3. No need to duplicate fetch and error handling logic
+
+*Adding a new API route with ID parameter:*
+1. Import: `import { parseIdParam, notFoundResponse } from '@/lib/utils/api-helpers'`
+2. Parse ID: `const { id, error } = parseIdParam(idStr, 'entity-name'); if (error) return error;`
+3. Handle not found: `if (!entity) return notFoundResponse('Entity Name');`
 
 *Modifying the UI / Creating new components:*
 1. Create component TSX file in appropriate folder (`components/ui/`, `components/vehicles/`, etc.)
@@ -429,6 +473,14 @@ MIGRATION_SUMMARY.md (styling migration documentation)
 - Keep CASCADE DELETE relationships consistent
 - Test file uploads with size/type validation
 - Ensure proper error handling in forms
+
+**Using Utility Functions:**
+- **File uploads in forms**: Use `uploadFile()` or `uploadMultipleFiles()` from `api-file-upload.ts` instead of duplicating fetch logic
+- **File deletion**: Use `deleteFile()` from `api-file-delete.ts` in detail pages
+- **API route ID parsing**: Use `parseIdParam()` and `notFoundResponse()` from `api-helpers.ts`
+- **Database updates**: Use `createUpdateBuilder()`, `addUpdateField()`, `executeUpdate()` from `db-helpers.ts`
+- **File size display**: Use `formatFileSize()` from `format-file-size.ts`
+- Always prefer existing utilities over creating new duplicated code
 
 **Database Migrations:**
 Since this uses SQLite with `CREATE TABLE IF NOT EXISTS`, adding new columns requires:
