@@ -24,6 +24,7 @@ export default function VehicleDetailPage({ params }: { params: Promise<{ id: st
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
   const [vehicleId, setVehicleId] = useState<number | null>(null);
+  const [coverPhotoId, setCoverPhotoId] = useState<number | null>(null);
 
   useEffect(() => {
     params.then((p) => {
@@ -44,10 +45,27 @@ export default function VehicleDetailPage({ params }: { params: Promise<{ id: st
       }
       const data = await response.json();
       setVehicle(data);
+      setCoverPhotoId(data.cover_photo_id ?? null);
     } catch (err: any) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSetCover = async (fileId: number) => {
+    if (!vehicleId) return;
+    try {
+      const response = await fetch(`/api/vehicles/${vehicleId}/cover-photo`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ file_id: fileId }),
+      });
+      if (!response.ok) throw new Error('Chyba při nastavení profilového obrázku');
+      setCoverPhotoId(fileId);
+      showToast('Profilový obrázek nastaven', 'success');
+    } catch (err: any) {
+      showToast(err.message, 'error');
     }
   };
 
@@ -142,6 +160,8 @@ export default function VehicleDetailPage({ params }: { params: Promise<{ id: st
             <h3 className={styles.section__title}>Fotografie</h3>
             <PhotoGallery
               photos={vehicle.photos || []}
+              onSetCover={handleSetCover}
+              coverPhotoId={coverPhotoId}
             />
           </div>
 

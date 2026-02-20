@@ -83,8 +83,9 @@ export function deleteFile(id: number): boolean {
     DELETE FROM files WHERE id = ?
   `).run(id);
 
-  // Delete from filesystem if DB delete was successful
+  // Clear cover_photo_id on any vehicle that references this file
   if (result.changes > 0) {
+    db.prepare(`UPDATE vehicles SET cover_photo_id = NULL WHERE cover_photo_id = ?`).run(id);
     const filePath = path.join(UPLOADS_PATH, file.filename);
     try {
       if (fs.existsSync(filePath)) {

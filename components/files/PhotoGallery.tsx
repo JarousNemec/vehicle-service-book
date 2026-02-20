@@ -11,9 +11,11 @@ interface PhotoGalleryProps {
   photos: VehicleFile[];
   onDelete?: (id: number) => void;
   columns?: number;
+  onSetCover?: (id: number) => void;
+  coverPhotoId?: number | null;
 }
 
-export default function PhotoGallery({ photos, onDelete, columns = 3 }: PhotoGalleryProps) {
+export default function PhotoGallery({ photos, onDelete, columns = 3, onSetCover, coverPhotoId }: PhotoGalleryProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -59,6 +61,8 @@ export default function PhotoGallery({ photos, onDelete, columns = 3 }: PhotoGal
             file={photo}
             onDelete={onDelete}
             onClick={() => openModal(index)}
+            onSetCover={onSetCover}
+            isCover={coverPhotoId === photo.id}
           />
         ))}
       </div>

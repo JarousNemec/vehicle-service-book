@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3';
 import { migrateAddOdometerType } from './migrations/001_add_odometer_type';
+import { migrateAddCoverPhotoId } from './migrations/002_add_cover_photo_id';
 
 export function initializeDatabase(db: Database.Database): void {
   // Enable foreign keys
@@ -84,6 +85,7 @@ export function initializeDatabase(db: Database.Database): void {
 
   // Run migrations
   migrateAddOdometerType(db);
+  migrateAddCoverPhotoId(db);
 
   console.log('Database initialized successfully');
 }

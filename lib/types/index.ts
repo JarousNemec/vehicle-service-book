@@ -5,6 +5,7 @@ export interface Vehicle {
   name: string;
   notes: string | null;
   odometer_type: 'km' | 'mth';
+  cover_photo_id: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -47,6 +48,7 @@ export interface VehicleWithRelations extends Vehicle {
   service_records?: ServiceRecordSummary[];
   photo_count?: number;
   service_count?: number;
+  cover_photo?: VehicleFile | null;
 }
 
 export interface ServiceRecordWithRelations extends ServiceRecord {

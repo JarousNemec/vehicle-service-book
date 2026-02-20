@@ -66,8 +66,62 @@
   }
 }
 
+// ----------------------------------------------------------------------------
+// Set Cover Button
+// ----------------------------------------------------------------------------
+
+.setCoverButton {
+  @include touch-target;
+  @include reset-button;
+  @include flex-center;
+  position: absolute;
+  top: $spacing-2;
+  left: $spacing-2;
+  padding: $spacing-2;
+  background-color: $color-primary-600;
+  color: $color-white;
+  border-radius: $border-radius-full;
+  opacity: 0;
+  transition: opacity $transition-base, background-color $transition-base;
+  z-index: $z-index-base + 1;
+
+  .thumbnail:hover & {
+    opacity: 1;
+  }
+
+  &:hover {
+    background-color: $color-primary-700;
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Cover Badge
+// ----------------------------------------------------------------------------
+
+.coverBadge {
+  @include flex-center;
+  position: absolute;
+  top: $spacing-2;
+  left: $spacing-2;
+  padding: $spacing-1;
+  background-color: $color-primary-600;
+  color: $color-white;
+  border-radius: $border-radius-full;
+  z-index: $z-index-base + 1;
+  pointer-events: none;
+
+  svg {
+    display: block;
+  }
+}
+
 @media (hover: none) {
-  .deleteButton {
+  .deleteButton,
+  .setCoverButton {
     opacity: 1;
   }
 }

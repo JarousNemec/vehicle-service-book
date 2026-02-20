@@ -14,16 +14,16 @@ interface VehicleCardProps {
 
 export default function VehicleCard({ vehicle }: VehicleCardProps) {
   const router = useRouter();
-  const firstPhoto = vehicle.photos?.[0];
+  const coverPhoto = vehicle.cover_photo;
 
   return (
     <Card onClick={() => router.push(`/vehicles/${vehicle.id}`)} className={styles.vehicleCard}>
       <div className={styles.vehicleCard__container}>
         {/* Photo */}
         <div className={styles.vehicleCard__photo}>
-          {firstPhoto ? (
+          {coverPhoto ? (
             <Image
-              src={`/api/files/${firstPhoto.id}`}
+              src={`/api/files/${coverPhoto.id}`}
               alt={vehicle.name}
               fill
               sizes="(max-width: 768px) 100vw, 50vw"

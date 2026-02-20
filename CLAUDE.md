@@ -60,7 +60,7 @@ These directories are automatically created and persisted across container resta
 ### Core Entities
 
 **Vehicles** (`vehicles` table)
-- Basic info: name (unique), notes, odometer_type ('km' | 'mth')
+- Basic info: name (unique), notes, odometer_type ('km' | 'mth'), cover_photo_id (nullable FK to files)
 - Has many: service records, photos, PDF documents
 
 **Service Records** (`service_records` table)
@@ -94,7 +94,7 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 **Tables:**
 
 1. **vehicles**
-   - id (PK), name (UNIQUE), notes, odometer_type ('km' | 'mth', default 'km'), created_at, updated_at
+   - id (PK), name (UNIQUE), notes, odometer_type ('km' | 'mth', default 'km'), cover_photo_id INTEGER (nullable, soft FK to files.id), created_at, updated_at
 
 2. **service_records**
    - id (PK), vehicle_id (FK), date, odometer, notes, created_at, updated_at
@@ -116,16 +116,19 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 
 **Triggers:** `update_vehicles_timestamp`, `update_service_records_timestamp` — auto-update `updated_at`
 
-**Migrations:** `lib/db/migrations/001_add_odometer_type.ts` — runs automatically on startup, idempotent
+**Migrations:**
+- `lib/db/migrations/001_add_odometer_type.ts` — adds `odometer_type`, runs automatically on startup, idempotent
+- `lib/db/migrations/002_add_cover_photo_id.ts` — adds `cover_photo_id`, runs automatically on startup, idempotent
 
 ## API Routes Structure
 
 **Vehicles:**
-- `GET /api/vehicles` - List all vehicles with counts
+- `GET /api/vehicles` - List all vehicles with counts and `cover_photo` (resolved: manual pick or latest photo)
 - `GET /api/vehicles/:id` - Get one with photos, documents, and service records
 - `POST /api/vehicles` - Create (body: name, notes, odometer_type)
 - `PUT /api/vehicles/:id` - Update
 - `DELETE /api/vehicles/:id` - Delete with cascade
+- `PUT /api/vehicles/:id/cover-photo` - Set/clear cover photo (body: `{ file_id: number | null }`); validates file belongs to vehicle and is a photo
 
 **Service Records:**
 - `GET /api/vehicles/:vehicleId/service-records` - List for vehicle
@@ -160,6 +163,7 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 
 **Database Helpers:**
 - `lib/db/db-helpers.ts` — `createUpdateBuilder()`, `addUpdateField()`, `executeUpdate()`
+- `lib/db/vehicles.ts` — `getAllVehicles()` resolves `cover_photo` field; `setCoverPhoto(vehicleId, fileId | null)`
 
 ## UI Structure
 
@@ -175,7 +179,8 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 **Components:**
 - `VehicleCard` — vehicle card for list view
 - `VehicleForm` — create/edit vehicle; props: `vehicle`, `vehicleId`, `onSuccess`, `existingPhotos`, `existingDocuments`, `onPhotoDelete`, `onDocumentDelete`
-- `PhotoGallery` — grid gallery with modal zoom; prop `onDelete` optional
+- `PhotoGallery` — grid gallery with modal zoom; props: `onDelete` optional, `onSetCover?: (id) => void`, `coverPhotoId?: number | null`
+- `PhotoThumbnail` — single photo tile; props: `onDelete?`, `onSetCover?`, `isCover?` — shows Star badge when cover, Star button on hover when not cover
 - `DocumentList` — PDF list with download/delete
 - `ServiceRecordList` — timeline list of service records
 - `ServiceRecordForm` — create/edit service record with parts and photos; props: `vehicleId`, `vehicleName`, `record`, `onSuccess`, `odometerType`, `existingPhotos`, `onPhotoDelete`

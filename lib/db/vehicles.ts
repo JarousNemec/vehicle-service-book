@@ -1,6 +1,6 @@
 import { getDatabase } from './index';
 import { createUpdateBuilder, addUpdateField, executeUpdate } from './db-helpers';
-import type { Vehicle, VehicleWithRelations, CreateVehicleRequest, UpdateVehicleRequest } from '../types';
+import type { Vehicle, VehicleFile, VehicleWithRelations, CreateVehicleRequest, UpdateVehicleRequest } from '../types';
 
 export function getAllVehicles(): VehicleWithRelations[] {
   const db = getDatabase();
@@ -17,7 +17,29 @@ export function getAllVehicles(): VehicleWithRelations[] {
     ORDER BY v.name ASC
   `).all() as VehicleWithRelations[];
 
-  return vehicles;
+  const getFileById = db.prepare(`SELECT * FROM files WHERE id = ?`);
+  const getLatestPhoto = db.prepare(`
+    SELECT * FROM files
+    WHERE entity_type = 'vehicle' AND entity_id = ? AND file_category = 'photo'
+    ORDER BY uploaded_at DESC
+    LIMIT 1
+  `);
+
+  return vehicles.map((vehicle) => {
+    let cover_photo: VehicleFile | null = null;
+    if (vehicle.cover_photo_id) {
+      cover_photo = (getFileById.get(vehicle.cover_photo_id) as VehicleFile | undefined) ?? null;
+    }
+    if (!cover_photo) {
+      cover_photo = (getLatestPhoto.get(vehicle.id) as VehicleFile | undefined) ?? null;
+    }
+    return { ...vehicle, cover_photo };
+  });
+}
+
+export function setCoverPhoto(vehicleId: number, fileId: number | null): void {
+  const db = getDatabase();
+  db.prepare(`UPDATE vehicles SET cover_photo_id = ? WHERE id = ?`).run(fileId, vehicleId);
 }
 
 export function getVehicleById(id: number): VehicleWithRelations | null {
