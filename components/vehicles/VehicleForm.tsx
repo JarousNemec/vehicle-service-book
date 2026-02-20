@@ -7,18 +7,24 @@ import Textarea from '@/components/ui/Textarea';
 import Select from '@/components/ui/Select';
 import Button from '@/components/ui/Button';
 import FileUploader from '@/components/files/FileUploader';
+import PhotoGallery from '@/components/files/PhotoGallery';
+import DocumentList from '@/components/files/DocumentList';
 import { useToast } from '@/lib/contexts/ToastContext';
 import { uploadFile, uploadMixedFiles } from '@/lib/utils/api-file-upload';
-import type { Vehicle, CreateVehicleRequest, UpdateVehicleRequest } from '@/lib/types';
+import type { Vehicle, CreateVehicleRequest, UpdateVehicleRequest, VehicleFile } from '@/lib/types';
 import styles from './VehicleForm.module.scss';
 
 interface VehicleFormProps {
   vehicle?: Vehicle;
   vehicleId?: number;
   onSuccess?: () => void;
+  existingPhotos?: VehicleFile[];
+  existingDocuments?: VehicleFile[];
+  onPhotoDelete?: (id: number) => void;
+  onDocumentDelete?: (id: number) => Promise<void>;
 }
 
-export default function VehicleForm({ vehicle, vehicleId, onSuccess }: VehicleFormProps) {
+export default function VehicleForm({ vehicle, vehicleId, onSuccess, existingPhotos, existingDocuments, onPhotoDelete, onDocumentDelete }: VehicleFormProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const [formData, setFormData] = useState({
@@ -161,38 +167,44 @@ export default function VehicleForm({ vehicle, vehicleId, onSuccess }: VehicleFo
 
   return (
     <form onSubmit={handleSubmit} className={styles.vehicleForm}>
-      <Input
-        label="Název vozidla"
-        name="name"
-        value={formData.name}
-        onChange={handleChange}
-        error={errors.name}
-        required
-        placeholder="např. Škoda Octavia"
-      />
+      <div className={styles.vehicleForm__section}>
+        <h3 className={styles.vehicleForm__sectionTitle}>Obecné</h3>
+        <Input
+          label="Název vozidla"
+          name="name"
+          value={formData.name}
+          onChange={handleChange}
+          error={errors.name}
+          required
+          placeholder="např. Škoda Octavia"
+        />
 
-      <Textarea
-        label="Poznámky"
-        name="notes"
-        value={formData.notes}
-        onChange={handleChange}
-        placeholder="Volitelné poznámky k vozidlu..."
-      />
+        <Textarea
+          label="Poznámky"
+          name="notes"
+          value={formData.notes}
+          onChange={handleChange}
+          placeholder="Volitelné poznámky k vozidlu..."
+        />
 
-      <Select
-        label="Typ měření tachometru"
-        name="odometer_type"
-        value={formData.odometer_type}
-        onChange={handleChange}
-        options={[
-          { value: 'km', label: 'Kilometry (km)' },
-          { value: 'mth', label: 'Motohodiny (mth)' },
-        ]}
-        required
-      />
+        <Select
+          label="Typ měření tachometru"
+          name="odometer_type"
+          value={formData.odometer_type}
+          onChange={handleChange}
+          options={[
+            { value: 'km', label: 'Kilometry (km)' },
+            { value: 'mth', label: 'Motohodiny (mth)' },
+          ]}
+          required
+        />
+      </div>
 
-      <div className={styles.vehicleForm__uploadSection}>
-        <h3 className={styles.vehicleForm__uploadLabel}>Fotografie</h3>
+      <div className={styles.vehicleForm__section}>
+        <h3 className={styles.vehicleForm__sectionTitle}>Fotografie</h3>
+        {existingPhotos && existingPhotos.length > 0 && (
+          <PhotoGallery photos={existingPhotos} onDelete={onPhotoDelete} />
+        )}
         <FileUploader
           onUpload={handleFileUpload}
           disabled={!vehicleId}
@@ -205,8 +217,11 @@ export default function VehicleForm({ vehicle, vehicleId, onSuccess }: VehicleFo
         )}
       </div>
 
-      <div className={styles.vehicleForm__uploadSection}>
-        <h3 className={styles.vehicleForm__uploadLabel}>Dokumenty (PDF)</h3>
+      <div className={styles.vehicleForm__section}>
+        <h3 className={styles.vehicleForm__sectionTitle}>Dokumenty (PDF)</h3>
+        {existingDocuments && existingDocuments.length > 0 && (
+          <DocumentList documents={existingDocuments} onDelete={onDocumentDelete} />
+        )}
         <FileUploader
           onUpload={handleDocumentUpload}
           accept="application/pdf"

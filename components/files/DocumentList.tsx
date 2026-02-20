@@ -5,11 +5,11 @@ import { FileText, Download, Trash2 } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import { formatFileSize } from '@/lib/utils/format-file-size';
-import type { File } from '@/lib/types';
+import type { VehicleFile } from '@/lib/types';
 import styles from './DocumentList.module.scss';
 
 interface DocumentListProps {
-  documents: File[];
+  documents: VehicleFile[];
   onDelete?: (fileId: number) => Promise<void>;
 }
 

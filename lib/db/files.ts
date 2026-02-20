@@ -1,21 +1,21 @@
 import { getDatabase } from './index';
-import type { File, FileUploadRequest } from '../types';
+import type { VehicleFile, FileUploadRequest } from '../types';
 import fs from 'fs';
 import path from 'path';
 
 const UPLOADS_PATH = process.env.UPLOADS_PATH || path.join(process.cwd(), 'data', 'uploads');
 
-export function getFileById(id: number): File | null {
+export function getFileById(id: number): VehicleFile | null {
   const db = getDatabase();
 
   const file = db.prepare(`
     SELECT * FROM files WHERE id = ?
-  `).get(id) as File | undefined;
+  `).get(id) as VehicleFile | undefined;
 
   return file || null;
 }
 
-export function getFilesByEntity(entityType: string, entityId: number, fileCategory?: string): File[] {
+export function getFilesByEntity(entityType: string, entityId: number, fileCategory?: string): VehicleFile[] {
   const db = getDatabase();
 
   let query = `
@@ -23,7 +23,7 @@ export function getFilesByEntity(entityType: string, entityId: number, fileCateg
     WHERE entity_type = ? AND entity_id = ?
   `;
 
-  const params: any[] = [entityType, entityId];
+  const params: (string | number)[] = [entityType, entityId];
 
   if (fileCategory) {
     query += ` AND file_category = ?`;
@@ -32,7 +32,7 @@ export function getFilesByEntity(entityType: string, entityId: number, fileCateg
 
   query += ` ORDER BY uploaded_at DESC`;
 
-  const files = db.prepare(query).all(...params) as File[];
+  const files = db.prepare(query).all(...params) as VehicleFile[];
 
   return files;
 }
@@ -45,7 +45,7 @@ export function createFileRecord(data: {
   entity_type: string;
   entity_id: number;
   file_category: string;
-}): File {
+}): VehicleFile {
   const db = getDatabase();
 
   const result = db.prepare(`
@@ -63,7 +63,7 @@ export function createFileRecord(data: {
 
   const file = db.prepare(`
     SELECT * FROM files WHERE id = ?
-  `).get(result.lastInsertRowid) as File;
+  `).get(result.lastInsertRowid) as VehicleFile;
 
   return file;
 }

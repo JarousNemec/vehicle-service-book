@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getFileById, deleteFile, getFilePath } from '@/lib/db/files';
 import { parseIdParam, notFoundResponse } from '@/lib/utils/api-helpers';
 import fs from 'fs/promises';
-import { stat } from 'fs/promises';
 
 export async function GET(
   request: NextRequest,
@@ -23,7 +22,7 @@ export async function GET(
 
     // Check if file exists on filesystem
     try {
-      await stat(filePath);
+      await fs.stat(filePath);
     } catch {
       return NextResponse.json(
         { error: 'Soubor nenalezen na disku.', code: 'FILE_NOT_FOUND' },

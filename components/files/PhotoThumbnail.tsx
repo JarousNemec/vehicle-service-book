@@ -3,11 +3,11 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { Trash2 } from 'lucide-react';
-import type { File as FileType } from '@/lib/types';
+import type { VehicleFile } from '@/lib/types';
 import styles from './PhotoThumbnail.module.scss';
 
 interface PhotoThumbnailProps {
-  file: FileType;
+  file: VehicleFile;
   onDelete?: (id: number) => void;
   onClick?: () => void;
 }
@@ -35,7 +35,6 @@ export default function PhotoThumbnail({ file, onDelete, onClick }: PhotoThumbna
         alt={file.original_name}
         fill
         sizes="(max-width: 768px) 50vw, 33vw"
-        className="object-cover"
         loading="lazy"
       />
 

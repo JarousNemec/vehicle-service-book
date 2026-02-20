@@ -1,23 +1,24 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import PageContainer from '@/components/layout/PageContainer';
 import BackButton from '@/components/layout/BackButton';
 import VehicleForm from '@/components/vehicles/VehicleForm';
-import PhotoGallery from '@/components/files/PhotoGallery';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import type { Vehicle } from '@/lib/types';
+import { useToast } from '@/lib/contexts/ToastContext';
+import { deleteFile } from '@/lib/utils/api-file-delete';
+import type { Vehicle, VehicleFile } from '@/lib/types';
 import styles from './page.module.scss';
 
 export default function EditVehiclePage({ params }: { params: Promise<{ id: string }> }) {
-  const router = useRouter();
+  const { showToast } = useToast();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [vehicleId, setVehicleId] = useState<number | null>(null);
-  const [photos, setPhotos] = useState<any[]>([]);
+  const [photos, setPhotos] = useState<VehicleFile[]>([]);
+  const [documents, setDocuments] = useState<VehicleFile[]>([]);
 
   useEffect(() => {
     params.then((p) => {
@@ -39,6 +40,7 @@ export default function EditVehiclePage({ params }: { params: Promise<{ id: stri
       const data = await response.json();
       setVehicle(data);
       setPhotos(data.photos || []);
+      setDocuments(data.documents || []);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -46,22 +48,22 @@ export default function EditVehiclePage({ params }: { params: Promise<{ id: stri
     }
   };
 
+  const handleDocumentDelete = async (fileId: number) => {
+    await deleteFile({
+      fileId,
+      onSuccess: () => vehicleId && fetchVehicle(vehicleId),
+      showToast,
+      successMessage: 'Dokument smazán',
+    });
+  };
+
   const handlePhotoDelete = async (fileId: number) => {
-    try {
-      const response = await fetch(`/api/files/${fileId}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        throw new Error('Chyba při mazání fotografie');
-      }
-
-      if (vehicleId) {
-        fetchVehicle(vehicleId);
-      }
-    } catch (err: any) {
-      alert(err.message);
-    }
+    await deleteFile({
+      fileId,
+      onSuccess: () => vehicleId && fetchVehicle(vehicleId),
+      showToast,
+      successMessage: 'Fotografie smazána',
+    });
   };
 
   if (loading) {
@@ -105,14 +107,11 @@ export default function EditVehiclePage({ params }: { params: Promise<{ id: stri
             onSuccess={() => {
               fetchVehicle(vehicleId);
             }}
+            existingPhotos={photos}
+            existingDocuments={documents}
+            onPhotoDelete={handlePhotoDelete}
+            onDocumentDelete={handleDocumentDelete}
           />
-
-          {photos.length > 0 && (
-            <div className={styles.photosSection}>
-              <h3 className={styles.photosSection__title}>Stávající fotografie</h3>
-              <PhotoGallery photos={photos} onDelete={handlePhotoDelete} />
-            </div>
-          )}
         </div>
       </PageContainer>
     </>

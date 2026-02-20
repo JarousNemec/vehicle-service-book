@@ -6,11 +6,12 @@ import Input from '@/components/ui/Input';
 import Textarea from '@/components/ui/Textarea';
 import Button from '@/components/ui/Button';
 import FileUploader from '@/components/files/FileUploader';
+import PhotoGallery from '@/components/files/PhotoGallery';
 import PartsListEditor, { Part } from '@/components/service-records/PartsListEditor';
 import { useToast } from '@/lib/contexts/ToastContext';
 import { getTodayISO, formatDateISO } from '@/lib/utils/date-format';
 import { uploadFile, uploadMultipleFiles } from '@/lib/utils/api-file-upload';
-import type { ServiceRecord, ServiceRecordWithRelations, CreateServiceRecordRequest, UpdateServiceRecordRequest } from '@/lib/types';
+import type { ServiceRecord, ServiceRecordWithRelations, CreateServiceRecordRequest, UpdateServiceRecordRequest, VehicleFile } from '@/lib/types';
 import styles from './ServiceRecordForm.module.scss';
 
 interface ServiceRecordFormProps {
@@ -19,9 +20,11 @@ interface ServiceRecordFormProps {
   record?: ServiceRecordWithRelations;
   onSuccess?: () => void;
   odometerType?: 'km' | 'mth';
+  existingPhotos?: VehicleFile[];
+  onPhotoDelete?: (id: number) => void;
 }
 
-export default function ServiceRecordForm({ vehicleId, vehicleName, record, onSuccess, odometerType = 'km' }: ServiceRecordFormProps) {
+export default function ServiceRecordForm({ vehicleId, vehicleName, record, onSuccess, odometerType = 'km', existingPhotos, onPhotoDelete }: ServiceRecordFormProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const [formData, setFormData] = useState({
@@ -37,11 +40,22 @@ export default function ServiceRecordForm({ vehicleId, vehicleName, record, onSu
       notes: p.notes || ''
     })) || []
   );
+  const [deletedPartIds, setDeletedPartIds] = useState<number[]>([]);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [pendingPhotos, setPendingPhotos] = useState<File[]>([]);
   const [uploadingFiles, setUploadingFiles] = useState(false);
+
+  const handlePartsChange = (newParts: Part[]) => {
+    const removedIds = parts
+      .filter(p => p.id && !newParts.find(np => np.id === p.id))
+      .map(p => p.id!);
+    if (removedIds.length > 0) {
+      setDeletedPartIds(prev => [...prev, ...removedIds]);
+    }
+    setParts(newParts);
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -124,6 +138,11 @@ export default function ServiceRecordForm({ vehicleId, vehicleName, record, onSu
             });
           }
         }
+      }
+
+      // Delete removed parts (edit mode only)
+      for (const partId of deletedPartIds) {
+        await fetch(`/api/service-parts/${partId}`, { method: 'DELETE' });
       }
 
       // Show success toast
@@ -219,11 +238,14 @@ export default function ServiceRecordForm({ vehicleId, vehicleName, record, onSu
 
       <div className={styles.recordForm__section}>
         <h3 className={styles.recordForm__sectionTitle}>Použité díly</h3>
-        <PartsListEditor parts={parts} onChange={setParts} />
+        <PartsListEditor parts={parts} onChange={handlePartsChange} />
       </div>
 
       <div className={styles.recordForm__section}>
         <h3 className={styles.recordForm__sectionTitle}>Fotografie</h3>
+        {existingPhotos && existingPhotos.length > 0 && (
+          <PhotoGallery photos={existingPhotos} onDelete={onPhotoDelete} />
+        )}
         <FileUploader
           onUpload={handleFileUpload}
           disabled={!record}

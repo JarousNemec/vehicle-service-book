@@ -4,11 +4,11 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import PhotoThumbnail from './PhotoThumbnail';
-import type { File as FileType } from '@/lib/types';
+import type { VehicleFile } from '@/lib/types';
 import styles from './PhotoGallery.module.scss';
 
 interface PhotoGalleryProps {
-  photos: FileType[];
+  photos: VehicleFile[];
   onDelete?: (id: number) => void;
   columns?: number;
 }
@@ -113,7 +113,6 @@ export default function PhotoGallery({ photos, onDelete, columns = 3 }: PhotoGal
               src={`/api/files/${photos[currentIndex].id}`}
               alt={photos[currentIndex].original_name}
               fill
-              className="object-contain"
               sizes="100vw"
               priority
             />

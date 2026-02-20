@@ -24,22 +24,3 @@ export function validateFileSize(size: number, category: 'photo' | 'document'): 
   return { valid: true };
 }
 
-export function validateFileName(filename: string): { valid: boolean; error?: string } {
-  if (!filename || filename.trim().length === 0) {
-    return {
-      valid: false,
-      error: 'Název souboru nesmí být prázdný.',
-    };
-  }
-
-  // Check for invalid characters
-  const invalidChars = /[<>:"|?*\x00-\x1F]/g;
-  if (invalidChars.test(filename)) {
-    return {
-      valid: false,
-      error: 'Název souboru obsahuje nepovolené znaky.',
-    };
-  }
-
-  return { valid: true };
-}

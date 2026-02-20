@@ -4,8 +4,6 @@ import { validateFileMimeType, compressImage, getFileExtension } from '@/lib/uti
 import { generateUniqueFilename, validateFileSize } from '@/lib/utils/file-upload';
 import fs from 'fs/promises';
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
-
 export async function POST(request: NextRequest) {
   try {
     // Parse multipart form data

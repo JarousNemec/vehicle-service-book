@@ -12,19 +12,26 @@
 }
 
 // ----------------------------------------------------------------------------
-// File Upload Sections
+// Sections
 // ----------------------------------------------------------------------------
 
-.vehicleForm__uploadSection {
+.vehicleForm__section {
   display: flex;
   flex-direction: column;
+  gap: $spacing-4;
+  padding-top: $spacing-6;
+  border-top: 1px solid $color-gray-200;
+
+  &:first-child {
+    padding-top: 0;
+    border-top: none;
+  }
 }
 
-.vehicleForm__uploadLabel {
-  font-weight: $font-weight-medium;
-  margin-bottom: $spacing-2;
-  color: $color-gray-900;
+.vehicleForm__sectionTitle {
   font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  color: $color-gray-700;
 }
 
 .vehicleForm__pendingInfo {

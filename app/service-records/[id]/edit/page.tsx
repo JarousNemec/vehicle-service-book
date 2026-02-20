@@ -1,14 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import PageContainer from '@/components/layout/PageContainer';
 import BackButton from '@/components/layout/BackButton';
 import ServiceRecordForm from '@/components/service-records/ServiceRecordForm';
-import PhotoGallery from '@/components/files/PhotoGallery';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import type { ServiceRecordWithRelations } from '@/lib/types';
+import { useToast } from '@/lib/contexts/ToastContext';
+import { deleteFile } from '@/lib/utils/api-file-delete';
+import type { ServiceRecordWithRelations, VehicleFile } from '@/lib/types';
 import styles from './page.module.scss';
 
 export default function EditServiceRecordPage({
@@ -16,12 +16,12 @@ export default function EditServiceRecordPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const router = useRouter();
+  const { showToast } = useToast();
   const [record, setRecord] = useState<ServiceRecordWithRelations | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [recordId, setRecordId] = useState<number | null>(null);
-  const [photos, setPhotos] = useState<any[]>([]);
+  const [photos, setPhotos] = useState<VehicleFile[]>([]);
 
   useEffect(() => {
     params.then((p) => {
@@ -51,21 +51,12 @@ export default function EditServiceRecordPage({
   };
 
   const handlePhotoDelete = async (fileId: number) => {
-    try {
-      const response = await fetch(`/api/files/${fileId}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        throw new Error('Chyba při mazání fotografie');
-      }
-
-      if (recordId) {
-        fetchRecord(recordId);
-      }
-    } catch (err: any) {
-      alert(err.message);
-    }
+    await deleteFile({
+      fileId,
+      onSuccess: () => recordId && fetchRecord(recordId),
+      showToast,
+      successMessage: 'Fotografie smazána',
+    });
   };
 
   if (loading) {
@@ -111,14 +102,9 @@ export default function EditServiceRecordPage({
             onSuccess={() => {
               fetchRecord(recordId);
             }}
+            existingPhotos={photos}
+            onPhotoDelete={handlePhotoDelete}
           />
-
-          {photos.length > 0 && (
-            <div className={styles.photosSection}>
-              <h3 className={styles.photosSection__title}>Stávající fotografie</h3>
-              <PhotoGallery photos={photos} onDelete={handlePhotoDelete} />
-            </div>
-          )}
         </div>
       </PageContainer>
     </>

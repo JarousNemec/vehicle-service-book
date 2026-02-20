@@ -17,6 +17,10 @@
   aspect-ratio: 1 / 1;
   background-color: $color-gray-100;
 
+  img {
+    object-fit: cover;
+  }
+
   &:hover {
     opacity: 0.9;
   }
@@ -33,6 +37,7 @@
 .deleteButton {
   @include touch-target;
   @include reset-button;
+  @include flex-center;
   position: absolute;
   top: $spacing-2;
   right: $spacing-2;
@@ -58,6 +63,12 @@
 
   svg {
     display: block;
+  }
+}
+
+@media (hover: none) {
+  .deleteButton {
+    opacity: 1;
   }
 }
 

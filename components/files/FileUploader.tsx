@@ -158,7 +158,6 @@ export default function FileUploader({
               onClick={handleUploadAll}
               loading={uploading}
               disabled={uploading}
-              className="w-full"
             >
               {uploading ? 'Nahrávání...' : 'Nahrát soubory'}
             </Button>

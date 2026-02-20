@@ -13,7 +13,6 @@ import Button from '@/components/ui/Button';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import FAB from '@/components/ui/FAB';
 import { useToast } from '@/lib/contexts/ToastContext';
-import { deleteFile } from '@/lib/utils/api-file-delete';
 import type { VehicleWithRelations } from '@/lib/types';
 import styles from './page.module.scss';
 
@@ -73,32 +72,6 @@ export default function VehicleDetailPage({ params }: { params: Promise<{ id: st
       showToast(err.message, 'error');
       setDeleting(false);
     }
-  };
-
-  const handlePhotoDelete = async (fileId: number) => {
-    await deleteFile({
-      fileId,
-      onSuccess: () => {
-        if (vehicleId) {
-          fetchVehicle(vehicleId);
-        }
-      },
-      showToast,
-      successMessage: 'Fotografie byla úspěšně smazána',
-    });
-  };
-
-  const handleDocumentDelete = async (fileId: number) => {
-    await deleteFile({
-      fileId,
-      onSuccess: () => {
-        if (vehicleId) {
-          fetchVehicle(vehicleId);
-        }
-      },
-      showToast,
-      successMessage: 'Dokument byl úspěšně smazán',
-    });
   };
 
   if (loading) {
@@ -169,7 +142,6 @@ export default function VehicleDetailPage({ params }: { params: Promise<{ id: st
             <h3 className={styles.section__title}>Fotografie</h3>
             <PhotoGallery
               photos={vehicle.photos || []}
-              onDelete={handlePhotoDelete}
             />
           </div>
 
@@ -178,7 +150,6 @@ export default function VehicleDetailPage({ params }: { params: Promise<{ id: st
             <h3 className={styles.section__title}>Dokumenty</h3>
             <DocumentList
               documents={vehicle.documents || []}
-              onDelete={handleDocumentDelete}
             />
           </div>
 

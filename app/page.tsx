@@ -8,6 +8,7 @@ import PageContainer from '@/components/layout/PageContainer';
 import VehicleSearchBar from '@/components/vehicles/VehicleSearchBar';
 import VehicleCard from '@/components/vehicles/VehicleCard';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import Button from '@/components/ui/Button';
 import FAB from '@/components/ui/FAB';
 import type { VehicleWithRelations } from '@/lib/types';
 import styles from './page.module.scss';
@@ -69,12 +70,9 @@ export default function HomePage() {
           ) : error ? (
             <div className={styles.error}>
               <p className={styles.error__message}>{error}</p>
-              <button
-                onClick={fetchVehicles}
-                className={styles.error__retryButton}
-              >
+              <Button variant="secondary" onClick={fetchVehicles}>
                 Zkusit znovu
-              </button>
+              </Button>
             </div>
           ) : filteredVehicles.length === 0 ? (
             <div className={styles.emptyState}>
@@ -83,12 +81,9 @@ export default function HomePage() {
               ) : (
                 <>
                   <p className={styles.emptyState__message}>Zatím žádná vozidla. Přidejte první vozidlo.</p>
-                  <button
-                    onClick={() => router.push('/vehicles/new')}
-                    className={styles.emptyState__actionButton}
-                  >
+                  <Button variant="primary" onClick={() => router.push('/vehicles/new')}>
                     Přidat vozidlo
-                  </button>
+                  </Button>
                 </>
               )}
             </div>

@@ -19,7 +19,7 @@ export interface ServiceRecord {
   updated_at: string;
 }
 
-export interface File {
+export interface VehicleFile {
   id: number;
   filename: string;
   original_name: string;
@@ -42,15 +42,15 @@ export interface ServicePart {
 // Extended types with relations
 
 export interface VehicleWithRelations extends Vehicle {
-  photos?: File[];
-  documents?: File[];
+  photos?: VehicleFile[];
+  documents?: VehicleFile[];
   service_records?: ServiceRecordSummary[];
   photo_count?: number;
   service_count?: number;
 }
 
 export interface ServiceRecordWithRelations extends ServiceRecord {
-  photos?: File[];
+  photos?: VehicleFile[];
   vehicle?: Vehicle;
   parts?: ServicePart[];
 }
