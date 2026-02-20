@@ -1,135 +1,159 @@
-# Deployment Guide
+# Deployment Guide — Vehicle Service Book
 
-Deployment for the **Vehicle Service Book** app using Docker Compose. Targets a single server on a local network; no reverse proxy or authentication required.
+Tento průvodce je rozdělen do dvou částí:
+
+- **Část A — Operátor**: nasazení hotového image z Docker Hub (bez Gitu a zdrojového kódu)
+- **Část B — Developer**: build image a push na Docker Hub
 
 ---
 
-## Prerequisites
+## Část A — Operátor (nasazení z Docker Hub)
+
+### Předpoklady
 
 - Docker Engine 20.10+
-- Docker Compose v2 (`docker compose` or `docker-compose`)
-- Git
+- Docker Compose v2 (`docker compose` nebo `docker-compose`)
+
+Git ani zdrojový kód nejsou potřeba.
+
+### 1. Získej konfiguraci
+
+Zkopíruj složku `deploy/` ze zdrojového repozitáře na server (nebo si ji vyžádej od developera). Obsahuje jediný soubor `docker-compose.yml`.
+
+Alternativně stáhni jen ten soubor přímo:
+
+```bash
+mkdir vehicle-service-book && cd vehicle-service-book
+# zkopíruj nebo vytvoř docker-compose.yml dle obsahu deploy/docker-compose.yml
+```
+
+### 2. Uprav image name
+
+Otevři `docker-compose.yml` a nahraď placeholder skutečným image name, který ti poskytl developer:
+
+```yaml
+image: your-dockerhub-username/vehicle-service-book:latest
+```
+
+### 3. Spusť aplikaci
+
+```bash
+docker-compose pull
+docker-compose up -d
+```
+
+První spuštění stáhne image. Databáze se inicializuje automaticky při startu.
+
+### 4. Přístup
+
+```
+http://<server-ip>:3000
+```
+
+Aplikace nemá autentizaci — je určena pro lokální síť.
+
+### 5. Perzistence dat
+
+Veškerá data jsou v bind-mounted adresářích, které se vytvoří automaticky:
+
+| Host path | Container path | Obsah |
+|-----------|---------------|-------|
+| `./data/db/` | `/app/data/db/` | SQLite databáze (`database.sqlite`) |
+| `./data/uploads/` | `/app/data/uploads/` | Fotografie a PDF dokumenty |
+
+**Zálohuj `./data/` před každou aktualizací.**
+
+### 6. Aktualizace
+
+```bash
+docker-compose pull
+docker-compose up -d
+```
+
+`up -d` nahradí běžící kontejner novou verzí image. Data v `./data/` zůstávají nedotčena.
+
+### 7. Logy a troubleshooting
+
+**Sledování logů:**
+
+```bash
+docker-compose logs -f app
+```
+
+**Restart aplikace:**
+
+```bash
+docker-compose restart app
+```
+
+**Zastavení:**
+
+```bash
+docker-compose down
+```
+
+> `docker-compose down` **nesmaže** `./data/`. Data jsou v bezpečí.
+
+**Časté problémy:**
+
+| Příznak | Pravděpodobná příčina | Řešení |
+|---------|----------------------|--------|
+| Kontejner se okamžitě zastaví | Port 3000 je obsazený | Zkontroluj `docker-compose logs app`; uvolni port |
+| `EACCES` na `./data/` | Práva na host adresáři | `chmod -R 777 ./data` nebo slaď UID s 1000 |
+| Chyby databáze při startu | Poškozený SQLite soubor | Zastav app, smaž `./data/db/database.sqlite`, restartuj |
+| Nahrané soubory se nezachovají | Volume není namountovaný | Ověř, že `./data/uploads/` existuje a je zapisovatelný |
 
 ---
 
-## 1. Get the Code
+## Část B — Developer (build + push)
+
+### Předpoklady
+
+- Docker Engine 20.10+
+- Git
+- Účet na Docker Hub
+
+### 1. Naklonuj repozitář
 
 ```bash
 git clone <repository-url> vehicle-service-book
 cd vehicle-service-book
 ```
 
----
+### 2. Nastav Docker Hub username
 
-## 2. Build and Start
+Na dvou místech nahraď placeholder `your-dockerhub-username` svým skutečným Docker Hub username:
+
+- `scripts/build-push.sh` — proměnná `IMAGE`
+- `deploy/docker-compose.yml` — klíč `image`
+
+### 3. Build a push
 
 ```bash
-docker-compose build
+chmod +x scripts/build-push.sh
+./scripts/build-push.sh
+```
+
+Script buildí image a pushne ho jako `:latest` na Docker Hub. Alternativně lze předat image name přes env proměnnou:
+
+```bash
+IMAGE=mujusername/vehicle-service-book ./scripts/build-push.sh
+```
+
+### 4. Ruční alternativa (bez scriptu)
+
+```bash
+docker build -t your-dockerhub-username/vehicle-service-book:latest .
+docker push your-dockerhub-username/vehicle-service-book:latest
+```
+
+### 5. Po pushnuti
+
+Operátor na serveru spustí:
+
+```bash
+docker-compose pull
 docker-compose up -d
 ```
 
-The app starts on port **3000**. First start takes longer — the database is initialised and migrations run automatically.
-
----
-
-## 3. Access
-
-```
-http://<server-ip>:3000
-```
-
-No authentication. Intended for local network access only.
-
----
-
-## 4. Data Persistence
-
-All persistent data lives in two bind-mounted directories created automatically on first run:
-
-| Host path | Container path | Contents |
-|-----------|---------------|----------|
-| `./data/db/` | `/app/data/db/` | SQLite database (`database.sqlite`) |
-| `./data/uploads/` | `/app/data/uploads/` | Uploaded photos and PDF documents |
-
-**Back these up** before updating or moving the deployment.
-
----
-
-## 5. Environment Variables
-
-No `.env` file needed. All variables are defined in `docker-compose.yml`:
-
-| Variable | Value |
-|----------|-------|
-| `NODE_ENV` | `production` |
-| `DATABASE_PATH` | `/app/data/db/database.sqlite` |
-| `UPLOADS_PATH` | `/app/data/uploads` |
-
----
-
-## 6. Health Check
-
-The Dockerfile includes a built-in health check:
-
-- **Interval:** 30 s
-- **Timeout:** 3 s
-- **Start period:** 5 s (grace period after container start)
-- **Retries:** 3
-
-Check status:
-
-```bash
-docker inspect --format='{{.State.Health.Status}}' vehicle-service-book-app-1
-```
-
-Or simply:
-
-```bash
-docker-compose ps
-```
-
----
-
-## 7. Updating
-
-```bash
-git pull
-docker-compose build
-docker-compose up -d
-```
-
-`up -d` replaces the running container with the new image. Data in `./data/` is unaffected.
-
----
-
-## 8. Logs and Troubleshooting
-
-**Follow live logs:**
-
-```bash
-docker-compose logs -f app
-```
-
-**Common issues:**
-
-| Symptom | Likely cause | Fix |
-|---------|-------------|-----|
-| Container exits immediately | Build failed or port 3000 in use | Check `docker-compose logs app`; free the port |
-| `EACCES` on `./data/` | Host directory permissions | `chmod -R 777 ./data` or match UID 1000 |
-| Database errors on start | Corrupt SQLite file | Stop app, replace/delete `./data/db/database.sqlite`, restart |
-| Uploads not persisting | Volume not mounted | Verify `./data/uploads/` exists on host and is writable |
-| Health check `unhealthy` | App crashed after start | Check logs; restart with `docker-compose restart app` |
-
-**Restart the app:**
-
-```bash
-docker-compose restart app
-```
-
-**Stop everything:**
-
-```bash
-docker-compose down
-```
-
-> `docker-compose down` does **not** delete `./data/`. Data is safe.
+A tím nasadí novou verzi.
