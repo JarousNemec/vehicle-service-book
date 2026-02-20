@@ -46,8 +46,7 @@ export default function FileUploader({
     const updatedFiles = [...selectedFiles, ...newFiles];
     setSelectedFiles(updatedFiles);
 
-    // Notify parent of pending files if in disabled mode
-    if (disabled && onPendingFilesChange) {
+    if (onPendingFilesChange) {
       onPendingFilesChange(updatedFiles);
     }
   };
@@ -76,8 +75,7 @@ export default function FileUploader({
     const updatedFiles = selectedFiles.filter((_, i) => i !== index);
     setSelectedFiles(updatedFiles);
 
-    // Notify parent of pending files if in disabled mode
-    if (disabled && onPendingFilesChange) {
+    if (onPendingFilesChange) {
       onPendingFilesChange(updatedFiles);
     }
   };
@@ -106,10 +104,10 @@ export default function FileUploader({
     <div className={styles.uploader}>
       <div
         className={dropzoneClass}
-        onDragOver={disabled ? undefined : handleDragOver}
-        onDragLeave={disabled ? undefined : handleDragLeave}
-        onDrop={disabled ? undefined : handleDrop}
-        onClick={disabled ? undefined : () => fileInputRef.current?.click()}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        onClick={() => fileInputRef.current?.click()}
       >
         <Upload className={styles.dropzoneIcon} size={48} />
         <p className={styles.dropzoneLabel}>{label}</p>
