@@ -2,10 +2,13 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
 import PhotoThumbnail from './PhotoThumbnail';
+import Button from '@/components/ui/Button';
 import type { VehicleFile } from '@/lib/types';
 import styles from './PhotoGallery.module.scss';
+
+const INITIAL_LIMIT = 6;
 
 interface PhotoGalleryProps {
   photos: VehicleFile[];
@@ -18,6 +21,7 @@ interface PhotoGalleryProps {
 export default function PhotoGallery({ photos, onDelete, columns = 3, onSetCover, coverPhotoId }: PhotoGalleryProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [showAll, setShowAll] = useState(false);
 
   if (photos.length === 0) {
     return (
@@ -51,11 +55,12 @@ export default function PhotoGallery({ photos, onDelete, columns = 3, onSetCover
   };
 
   const galleryClass = `${styles.gallery} ${styles[`gallery--cols-${columns}`] || ''}`;
+  const visiblePhotos = showAll ? photos : photos.slice(0, INITIAL_LIMIT);
 
   return (
     <>
       <div className={galleryClass}>
-        {photos.map((photo, index) => (
+        {visiblePhotos.map((photo, index) => (
           <PhotoThumbnail
             key={photo.id}
             file={photo}
@@ -66,6 +71,16 @@ export default function PhotoGallery({ photos, onDelete, columns = 3, onSetCover
           />
         ))}
       </div>
+      {photos.length > INITIAL_LIMIT && (
+        <div className={styles.showAllWrapper}>
+          <Button variant="secondary" size="sm" onClick={() => setShowAll(v => !v)}>
+            {showAll
+              ? <><ChevronUp size={16} /> Zobrazit méně</>
+              : <><ChevronDown size={16} /> Zobrazit vše ({photos.length})</>
+            }
+          </Button>
+        </div>
+      )}
 
       {/* Modal */}
       {modalOpen && (

@@ -72,6 +72,12 @@ These directories are automatically created and persisted across container resta
 - Belongs to: one service record
 - Fields: name, quantity, notes
 
+**Odometer Readings** (`odometer_readings` table)
+- Belongs to: one vehicle
+- Fields: date, value (integer), notes (nullable)
+- Purpose: standalone odometer snapshots separate from service records
+- Used together with service record odometer values to build the tachometer chart
+
 **Files** (`files` table)
 - Polymorphic: linked to vehicles or service records via `entity_type` and `entity_id`
 - Categories: 'photo' (JPEG, PNG, WebP) or 'document' (PDF)
@@ -119,6 +125,7 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 **Migrations:**
 - `lib/db/migrations/001_add_odometer_type.ts` — adds `odometer_type`, runs automatically on startup, idempotent
 - `lib/db/migrations/002_add_cover_photo_id.ts` — adds `cover_photo_id`, runs automatically on startup, idempotent
+- `lib/db/migrations/003_add_odometer_readings.ts` — creates `odometer_readings` table, runs automatically on startup, idempotent
 
 ## API Routes Structure
 
@@ -142,6 +149,12 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 - `PUT /api/service-parts/:id` - Update part
 - `DELETE /api/service-parts/:id` - Delete part
 
+**Odometer Readings:**
+- `GET /api/vehicles/:vehicleId/odometer-readings` - List readings for vehicle (sorted desc by date)
+- `POST /api/vehicles/:vehicleId/odometer-readings` - Create reading (body: date, value, notes?)
+- `PUT /api/odometer-readings/:id` - Update reading
+- `DELETE /api/odometer-readings/:id` - Delete reading
+
 **Files:**
 - `POST /api/upload` - Upload file (multipart/form-data: file, entity_type, entity_id, file_category)
   - Photos max 50 MB, Documents max 250 MB; JPEG/PNG/WebP or PDF only
@@ -164,26 +177,30 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 **Database Helpers:**
 - `lib/db/db-helpers.ts` — `createUpdateBuilder()`, `addUpdateField()`, `executeUpdate()`
 - `lib/db/vehicles.ts` — `getAllVehicles()` resolves `cover_photo` field; `setCoverPhoto(vehicleId, fileId | null)`
+- `lib/db/odometer-readings.ts` — CRUD helpers for `odometer_readings` table
 
 ## UI Structure
 
 **Pages:**
 - `/` - Vehicle list with search
 - `/vehicles/new` - Create vehicle form
-- `/vehicles/[id]` - Vehicle detail (photos, docs, service history)
+- `/vehicles/[id]` - Vehicle detail (tachometer chart + odometer readings, photos, docs, service history)
 - `/vehicles/[id]/edit` - Edit vehicle form
-- `/vehicles/[id]/service-records/new` - Create service record
+- `/vehicles/[id]/service-records/new` - Create service record → redirects to vehicle profile on success
 - `/service-records/[id]` - Service record detail
 - `/service-records/[id]/edit` - Edit service record
 
 **Components:**
 - `VehicleCard` — vehicle card for list view
 - `VehicleForm` — create/edit vehicle; props: `vehicle`, `vehicleId`, `onSuccess`, `existingPhotos`, `existingDocuments`, `onPhotoDelete`, `onDocumentDelete`
-- `PhotoGallery` — grid gallery with modal zoom; props: `onDelete` optional, `onSetCover?: (id) => void`, `coverPhotoId?: number | null`
+- `PhotoGallery` — grid gallery with modal zoom; shows first 6, "Zobrazit vše (N)" button if more; props: `onDelete` optional, `onSetCover?: (id) => void`, `coverPhotoId?: number | null`
 - `PhotoThumbnail` — single photo tile; props: `onDelete?`, `onSetCover?`, `isCover?` — shows Star badge when cover, Star button on hover when not cover
-- `DocumentList` — PDF list with download/delete
-- `ServiceRecordList` — timeline list of service records
+- `DocumentList` — PDF list with download/delete; shows first 5, "Zobrazit vše (N)" button if more
+- `ServiceRecordList` — timeline list of service records; shows first 3, "Zobrazit vše (N)" button if more
 - `ServiceRecordForm` — create/edit service record with parts and photos; props: `vehicleId`, `vehicleName`, `record`, `onSuccess`, `odometerType`, `existingPhotos`, `onPhotoDelete`
+- `OdometerChart` — line chart of odometer values over time (combines service record odometers + standalone readings); props: `points: OdometerChartPoint[]`, `odometerType`
+- `OdometerReadingForm` — modal form for adding standalone odometer readings; props: `vehicleId`, `odometerType`, `isOpen`, `onClose`, `onCreated`
+- `OdometerReadingList` — editable list of standalone readings, sorted desc; shows first 5, "Zobrazit vše (N)" button if more; props: `readings`, `odometerType`, `onDelete`, `onUpdate`
 - `PartsListEditor` — dynamic parts list; tracks deleted part IDs and sends DELETE on submit
 - `FileUploader` — drag & drop file uploader
 - UI components: `Button`, `IconButton`, `Input`, `Textarea`, `Select`, `Card`, `LoadingSpinner`, `FAB`, `ToastContainer`, etc. (`components/ui/`)
@@ -261,7 +278,7 @@ All user-facing text must be in Czech:
 /components
   /ui (Button, IconButton, Input, Textarea, Select, Card, FAB, LoadingSpinner, ToastContainer, ...)
   /layout (Header, PageContainer, BackButton)
-  /vehicles (VehicleCard, VehicleForm)
+  /vehicles (VehicleCard, VehicleForm, OdometerChart, OdometerReadingForm, OdometerReadingList)
   /service-records (ServiceRecordList, ServiceRecordForm, PartsListEditor)
   /files (PhotoGallery, PhotoThumbnail, DocumentList, FileUploader)
 /styles
@@ -269,8 +286,8 @@ All user-facing text must be in Czech:
   /base (_reset.scss, _typography.scss, _global.scss)
   main.scss
 /lib
-  /db (init.ts, vehicles.ts, service-records.ts, service-parts.ts, files.ts, db-helpers.ts)
-    /migrations (001_add_odometer_type.ts)
+  /db (init.ts, vehicles.ts, service-records.ts, service-parts.ts, files.ts, db-helpers.ts, odometer-readings.ts)
+    /migrations (001_add_odometer_type.ts, 002_add_cover_photo_id.ts, 003_add_odometer_readings.ts)
   /types (index.ts)
   /utils (date-format.ts, file-upload.ts, image-compression.ts, api-file-upload.ts, api-file-delete.ts, api-helpers.ts, format-file-size.ts)
 /data (Docker volume mount, gitignored)

@@ -102,6 +102,28 @@ export interface FileUploadResponse {
   size: number;
 }
 
+export interface OdometerReading {
+  id: number;
+  vehicle_id: number;
+  date: string;
+  value: number;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface CreateOdometerReadingRequest {
+  date: string;
+  value: number;
+  notes?: string;
+}
+
+export interface OdometerChartPoint {
+  date: string;
+  value: number;
+  source: 'reading' | 'service_record';
+  label?: string;
+}
+
 export interface ApiError {
   error: string;
   code?: string;

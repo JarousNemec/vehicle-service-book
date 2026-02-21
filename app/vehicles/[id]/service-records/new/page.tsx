@@ -86,6 +86,7 @@ export default function NewServiceRecordPage({
             vehicleId={vehicleId}
             vehicleName={vehicleName}
             odometerType={odometerType}
+            onSuccess={() => router.push(`/vehicles/${vehicleId}`)}
           />
         </div>
       </PageContainer>
