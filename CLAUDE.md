@@ -52,6 +52,7 @@ docker-compose down
 The SQLite database and uploaded files are persisted in Docker volumes:
 - Database: `./data/db/database.sqlite`
 - Uploads: `./data/uploads/`
+- Backups: `./data/backups/` (auto-generated ZIP archives)
 
 These directories are automatically created and persisted across container restarts. The database is automatically initialized on first run.
 
@@ -71,6 +72,15 @@ These directories are automatically created and persisted across container resta
 **Service Parts** (`service_parts` table)
 - Belongs to: one service record
 - Fields: name, quantity, notes
+
+**Backup System**
+- Automatic monthly backups on the 1st of each month at 02:00 (node-cron)
+- On startup: immediately checks if DB has changes newer than last backup; if yes, creates backup
+- Backups stored in `data/backups/` as ZIP archives (`backup_YYYY-MM-DD_HHMMSS.zip`)
+- Last backup timestamp tracked in `data/backups/.last_backup`
+- Max 6 backups kept; older ones are auto-deleted (`cleanOldBackups(6)`)
+- Backup ZIP contains: `database.sqlite` + `uploads/` directory contents
+- Dump/restore endpoints accessible only from `127.0.0.1`/`::1` (must use `docker exec curl`)
 
 **Odometer Readings** (`odometer_readings` table)
 - Belongs to: one vehicle
@@ -161,6 +171,10 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 - `GET /api/files/:id` - Serve file
 - `DELETE /api/files/:id` - Delete file record and filesystem entry
 
+**Backup (localhost only — must call via `docker exec curl`):**
+- `GET /api/backup/dump` - Download ZIP of full backup (database + uploads)
+- `POST /api/backup/restore` - Restore from ZIP (multipart/form-data field `file`); closes DB, overwrites files, re-initializes DB
+
 ## Utility Functions
 
 **File Operations:**
@@ -178,6 +192,11 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 - `lib/db/db-helpers.ts` — `createUpdateBuilder()`, `addUpdateField()`, `executeUpdate()`
 - `lib/db/vehicles.ts` — `getAllVehicles()` resolves `cover_photo` field; `setCoverPhoto(vehicleId, fileId | null)`
 - `lib/db/odometer-readings.ts` — CRUD helpers for `odometer_readings` table
+
+**Backup:**
+- `lib/backup/backup.ts` — `createBackup()`, `createBackupBuffer()`, `restoreBackup(buffer)`, `shouldBackup()`, `cleanOldBackups(keep)`
+- `lib/backup/scheduler.ts` — `startBackupScheduler()` — starts cron job + runs startup check
+- `instrumentation.ts` — Next.js startup hook; calls `startBackupScheduler()` on Node.js runtime
 
 ## UI Structure
 
@@ -288,10 +307,12 @@ All user-facing text must be in Czech:
 /lib
   /db (init.ts, vehicles.ts, service-records.ts, service-parts.ts, files.ts, db-helpers.ts, odometer-readings.ts)
     /migrations (001_add_odometer_type.ts, 002_add_cover_photo_id.ts, 003_add_odometer_readings.ts)
+  /backup (backup.ts, scheduler.ts)
   /types (index.ts)
   /utils (date-format.ts, file-upload.ts, image-compression.ts, api-file-upload.ts, api-file-delete.ts, api-helpers.ts, format-file-size.ts)
+instrumentation.ts
 /data (Docker volume mount, gitignored)
-  /db, /uploads
+  /db, /uploads, /backups
 Dockerfile, docker-compose.yml (dev), .dockerignore
 /deploy
   docker-compose.yml (prod), README.md
@@ -370,3 +391,5 @@ Adding new columns to existing tables requires a migration script in `lib/db/mig
 - **Database errors:** Check foreign key constraints and CASCADE settings
 - **Docker issues:** Check volumes in `docker-compose.yml` and rebuild image
 - **Sass warnings:** Deprecation warnings for `@import` are expected and non-critical (future: migrate to `@use`)
+- **Backup scheduler not running:** Check logs for `"Backup scheduler started"` — requires `instrumentation.ts` and `instrumentationHook: true` in `next.config.js`
+- **Dump/restore 403:** Endpoint only accepts requests from `127.0.0.1`/`::1` — must call via `docker exec curl localhost:3000/...`
