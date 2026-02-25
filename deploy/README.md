@@ -55,7 +55,7 @@ Zálohovací endpoint je z bezpečnostních důvodů přístupný **pouze z loca
 docker ps
 
 # 2. Vytvoř zálohu a ulož ji do kontejneru
-docker exec <název-kontejneru> curl -s localhost:3000/api/backup/dump -o /tmp/backup.zip
+docker exec <název-kontejneru> wget -q -O /tmp/backup.zip http://localhost:3000/api/backup/dump
 
 # 3. Zkopíruj zálohu z kontejneru na hostitelský počítač
 docker cp <název-kontejneru>:/tmp/backup.zip ./backup.zip
@@ -81,9 +81,21 @@ backup_2026-02-25_143022.zip
 # 1. Zkopíruj záložní ZIP do kontejneru
 docker cp ./backup.zip <název-kontejneru>:/tmp/backup.zip
 
-# 2. Spusť obnovení
-docker exec <název-kontejneru> curl -s -X POST localhost:3000/api/backup/restore \
-  -F "file=@/tmp/backup.zip"
+# 2. Spusť obnovení (wget neumí multipart POST, proto se použije node)
+docker exec <název-kontejneru> node -e "
+  const http=require('http'),fs=require('fs');
+  const b='FormBoundary7MA4YWxk';
+  const data=fs.readFileSync('/tmp/backup.zip');
+  const body=Buffer.concat([
+    Buffer.from('--'+b+'\r\nContent-Disposition: form-data; name=\"file\"; filename=\"backup.zip\"\r\nContent-Type: application/zip\r\n\r\n'),
+    data,
+    Buffer.from('\r\n--'+b+'--\r\n')
+  ]);
+  const req=http.request({hostname:'localhost',port:3000,path:'/api/backup/restore',method:'POST',
+    headers:{'Content-Type':'multipart/form-data; boundary='+b,'Content-Length':body.length}},
+    res=>{let out='';res.on('data',c=>out+=c);res.on('end',()=>console.log(out))});
+  req.write(body);req.end();
+"
 ```
 
 Při úspěchu dostaneš odpověď:
@@ -101,7 +113,7 @@ Postup pro přesun aplikace na nový server:
 # === STARÝ SERVER ===
 
 # 1. Stáhni zálohu
-docker exec vehicle-service-book-app-1 curl -s localhost:3000/api/backup/dump -o /tmp/backup.zip
+docker exec vehicle-service-book-app-1 wget -q -O /tmp/backup.zip http://localhost:3000/api/backup/dump
 docker cp vehicle-service-book-app-1:/tmp/backup.zip ./backup.zip
 
 # 2. Přesuň backup.zip na nový server (scp, USB, ...)
@@ -116,8 +128,20 @@ docker-compose up -d
 
 # 4. Nahraj zálohu
 docker cp ./backup.zip vehicle-service-book-app-1:/tmp/backup.zip
-docker exec vehicle-service-book-app-1 curl -s -X POST localhost:3000/api/backup/restore \
-  -F "file=@/tmp/backup.zip"
+docker exec vehicle-service-book-app-1 node -e "
+  const http=require('http'),fs=require('fs');
+  const b='FormBoundary7MA4YWxk';
+  const data=fs.readFileSync('/tmp/backup.zip');
+  const body=Buffer.concat([
+    Buffer.from('--'+b+'\r\nContent-Disposition: form-data; name=\"file\"; filename=\"backup.zip\"\r\nContent-Type: application/zip\r\n\r\n'),
+    data,
+    Buffer.from('\r\n--'+b+'--\r\n')
+  ]);
+  const req=http.request({hostname:'localhost',port:3000,path:'/api/backup/restore',method:'POST',
+    headers:{'Content-Type':'multipart/form-data; boundary='+b,'Content-Length':body.length}},
+    res=>{let out='';res.on('data',c=>out+=c);res.on('end',()=>console.log(out))});
+  req.write(body);req.end();
+"
 ```
 
 ### Záloha přímo z filesystému (alternativa)

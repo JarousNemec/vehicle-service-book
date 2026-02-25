@@ -80,7 +80,7 @@ These directories are automatically created and persisted across container resta
 - Last backup timestamp tracked in `data/backups/.last_backup`
 - Max 6 backups kept; older ones are auto-deleted (`cleanOldBackups(6)`)
 - Backup ZIP contains: `database.sqlite` + `uploads/` directory contents
-- Dump/restore endpoints accessible only from `127.0.0.1`/`::1` (must use `docker exec curl`)
+- Dump/restore endpoints accessible only from `127.0.0.1`/`::1` (must use `docker exec wget`)
 
 **Odometer Readings** (`odometer_readings` table)
 - Belongs to: one vehicle
@@ -171,7 +171,7 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 - `GET /api/files/:id` - Serve file
 - `DELETE /api/files/:id` - Delete file record and filesystem entry
 
-**Backup (localhost only — must call via `docker exec curl`):**
+**Backup (localhost only — must call via `docker exec wget`):**
 - `GET /api/backup/dump` - Download ZIP of full backup (database + uploads)
 - `POST /api/backup/restore` - Restore from ZIP (multipart/form-data field `file`); closes DB, overwrites files, re-initializes DB
 
@@ -395,4 +395,4 @@ Adding new columns to existing tables requires a migration script in `lib/db/mig
 - **Docker issues:** Check volumes in `docker-compose.yml` and rebuild image
 - **Sass warnings:** All files use `@use` — no deprecation warnings expected. If new `.scss` files still use `@import`, migrate them to `@use '...' as *`
 - **Backup scheduler not running:** Check logs for `"Backup scheduler started"` — requires `instrumentation.ts` and `instrumentationHook: true` in `next.config.js`
-- **Dump/restore 403:** Endpoint only accepts requests from `127.0.0.1`/`::1` — must call via `docker exec curl localhost:3000/...`
+- **Dump/restore 403:** Endpoint only accepts requests from `127.0.0.1`/`::1` — must call via `docker exec wget -q -O - http://localhost:3000/...`
