@@ -241,6 +241,8 @@ Tables are automatically created by initialization script (`lib/db/init.ts`).
 - `styles/base/_reset.scss`, `_global.scss` - Reset and global styles
 - `styles/main.scss` - Entry point (imported in layout.tsx)
 
+**SCSS Module Syntax:** All files use `@use '...' as *` (not `@import`). The `as *` pattern keeps variable and mixin names unchanged (no namespace prefix needed).
+
 **Component Styling:**
 ```scss
 .componentName { }           // Block
@@ -365,8 +367,9 @@ if (!entity) return notFoundResponse('Entity Name');
 **Creating new components:**
 1. Create `ComponentName.tsx` in appropriate folder
 2. Create `ComponentName.module.scss` with BEM naming
-3. Import: `@import '../../styles/abstracts/variables';` and `@import '../../styles/abstracts/mixins';`
+3. Import: `@use '../../styles/abstracts/variables' as *;` and `@use '../../styles/abstracts/mixins' as *;`
 4. Use SCSS variables (`$color-primary-700`, `$spacing-4`) and mixins (`@include respond-to-md`)
+5. Page files must explicitly `@use` both `variables` and `mixins` — transitive imports do not work with `@use`
 
 **Database migrations:**
 Adding new columns to existing tables requires a migration script in `lib/db/migrations/`. Run automatically on startup.
@@ -390,6 +393,6 @@ Adding new columns to existing tables requires a migration script in `lib/db/mig
 - **Upload errors:** Check file permissions in `data/uploads/`
 - **Database errors:** Check foreign key constraints and CASCADE settings
 - **Docker issues:** Check volumes in `docker-compose.yml` and rebuild image
-- **Sass warnings:** Deprecation warnings for `@import` are expected and non-critical (future: migrate to `@use`)
+- **Sass warnings:** All files use `@use` — no deprecation warnings expected. If new `.scss` files still use `@import`, migrate them to `@use '...' as *`
 - **Backup scheduler not running:** Check logs for `"Backup scheduler started"` — requires `instrumentation.ts` and `instrumentationHook: true` in `next.config.js`
 - **Dump/restore 403:** Endpoint only accepts requests from `127.0.0.1`/`::1` — must call via `docker exec curl localhost:3000/...`
