@@ -2,7 +2,7 @@
 // GLOBAL STYLES
 // ============================================================================
 
-@import '../abstracts/variables';
+@use '../abstracts/variables' as *;
 
 body {
   background: $color-white;

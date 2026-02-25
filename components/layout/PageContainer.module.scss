@@ -2,8 +2,8 @@
 // PAGE CONTAINER COMPONENT
 // ============================================================================
 
-@import '../../styles/abstracts/variables';
-@import '../../styles/abstracts/mixins';
+@use '../../styles/abstracts/variables' as *;
+@use '../../styles/abstracts/mixins' as *;
 
 // ----------------------------------------------------------------------------
 // Block: container

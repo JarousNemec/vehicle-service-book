@@ -4,12 +4,12 @@
 // ============================================================================
 
 // Abstracts (variables, mixins) - no CSS output
-@import 'abstracts/variables';
-@import 'abstracts/mixins';
+@use 'abstracts/variables' as *;
+@use 'abstracts/mixins' as *;
 
 // Base styles
-@import 'base/reset';
-@import 'base/typography';
-@import 'base/global';
+@use 'base/reset';
+@use 'base/typography';
+@use 'base/global';
 
 // Layout and components use CSS Modules (.module.scss files)

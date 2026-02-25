@@ -2,7 +2,7 @@
 // TYPOGRAPHY
 // ============================================================================
 
-@import '../abstracts/variables';
+@use '../abstracts/variables' as *;
 
 body {
   font-family: $font-family-base;

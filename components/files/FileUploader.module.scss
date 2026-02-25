@@ -2,8 +2,8 @@
 // FileUploader Component Styles
 // ============================================================================
 
-@import '../../styles/abstracts/variables';
-@import '../../styles/abstracts/mixins';
+@use '../../styles/abstracts/variables' as *;
+@use '../../styles/abstracts/mixins' as *;
 
 // ----------------------------------------------------------------------------
 // Uploader Container
